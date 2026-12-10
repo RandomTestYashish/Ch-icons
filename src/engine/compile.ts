@@ -61,6 +61,15 @@ function scale2x(rows: string[]): string[] {
   return out.map((r) => r.join(''));
 }
 
+/** Unlit rows of LEDs kept on every side of the 16×16 drawing, so each icon sits centred with a border of dots. */
+export const MARGIN = 2;
+
+const pad = (rows: string[]) => {
+  const blank = '.'.repeat(GRID + 2 * MARGIN);
+  const side = '.'.repeat(MARGIN);
+  return [...Array(MARGIN).fill(blank), ...rows.map((r) => side + r + side), ...Array(MARGIN).fill(blank)];
+};
+
 const cache = new Map<string, CompiledIcon>();
 
 export function compileIcon(id: IconId, scale: 1 | 2): CompiledIcon {
@@ -69,7 +78,7 @@ export function compileIcon(id: IconId, scale: 1 | 2): CompiledIcon {
   if (hit) return hit;
 
   const shape = ICON_BY_ID[id];
-  const n = GRID * scale;
+  const n = (GRID + 2 * MARGIN) * scale;
 
   // Tag indices are computed on the 16-grid so groups behave the same at every scale.
   const tagOrder = new Map<string, number>(); // "layer:x,y" -> idx
@@ -91,18 +100,20 @@ export function compileIcon(id: IconId, scale: 1 | 2): CompiledIcon {
     if (layer.rows.length !== GRID) throw new Error(`${id}/${layer.id}: ${layer.rows.length} rows`);
   }
 
-  const toUnit = (X: number) => (X + 0.5) / scale - 0.5;
+  // Cell centres in the drawing's own 16-grid units (the margin lies at -2..-1 and 16..17), so animations are unchanged.
+  const toUnit = (X: number) => (X + 0.5) / scale - 0.5 - MARGIN;
 
   const layers: CompiledLayer[] = shape.layers.map((layer: IconLayer) => {
-    const rows = scale === 2 ? scale2x(layer.rows) : layer.rows;
+    const padded = pad(layer.rows);
+    const rows = scale === 2 ? scale2x(padded) : padded;
     const cells: Cell[] = [];
     for (let Y = 0; Y < n; Y++) {
       for (let X = 0; X < n; X++) {
         const ch = rows[Y][X];
         if (ch === '.') continue;
         const entry: LegendEntry = shape.legend[ch];
-        const sx = Math.floor(X / scale);
-        const sy = Math.floor(Y / scale);
+        const sx = Math.floor(X / scale) - MARGIN;
+        const sy = Math.floor(Y / scale) - MARGIN;
         // Scale2x may borrow a neighbour's character; find the source cell that owns it.
         let ox = sx;
         let oy = sy;

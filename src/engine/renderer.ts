@@ -9,7 +9,7 @@
 import { ANIMATIONS, type AnimCtx, type IconAnimation, type PixelOut, type Transform } from '../data/animations';
 import type { IconId } from '../data/icons';
 import { RGB_OF, UI, hexToRgb } from '../data/palette';
-import { compileIcon, type CompiledIcon } from './compile';
+import { MARGIN, compileIcon, type CompiledIcon } from './compile';
 
 const OFF = hexToRgb(UI.dotOff);
 
@@ -139,8 +139,8 @@ export class DotMatrixRenderer {
       }
       // Inverse-map each destination LED into the layer and sample bilinearly.
       const s = scale;
-      const px = ((t.px ?? 7.5) + 0.5) * s - 0.5;
-      const py = ((t.py ?? 7.5) + 0.5) * s - 0.5;
+      const px = ((t.px ?? 7.5) + MARGIN + 0.5) * s - 0.5;
+      const py = ((t.py ?? 7.5) + MARGIN + 0.5) * s - 0.5;
       const cos = Math.cos(-(t.rot ?? 0));
       const sin = Math.sin(-(t.rot ?? 0));
       const isx = 1 / (t.sx ?? 1);
@@ -191,10 +191,13 @@ export class DotMatrixRenderer {
     for (let i = 0; i < n * n; i++) {
       const j = i * 4;
       if (this.out[j + 3] > 0.5) continue;
+      const cx = coords[i * 2];
+      const cy = coords[i * 2 + 1];
+      if (cx < -0.5 || cy < -0.5 || cx > 15.5 || cy > 15.5) continue; // keep the unlit border clear
       o.b = 0;
       o.w = 0;
       o.color = undefined;
-      amb(coords[i * 2], coords[i * 2 + 1], actx, o);
+      amb(cx, cy, actx, o);
       if (o.b <= 0.003 || !o.color) continue;
       const rgb = RGB_OF[o.color];
       const k = Math.min(1, o.b);
@@ -228,7 +231,7 @@ export class DotMatrixRenderer {
     // Power-on reveal, sweeping top to bottom.
     if (opts.intro < 2) {
       for (let i = 0; i < n * n; i++) {
-        const v = coords[i * 2 + 1] / 16;
+        const v = (coords[i * 2 + 1] + MARGIN) / (16 + 2 * MARGIN);
         const k = Math.min(1, Math.max(0, (opts.intro * 1.8 - v * 0.9) / 0.35));
         const j = i * 4;
         out[j] *= k;

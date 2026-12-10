@@ -143,7 +143,7 @@ h1 {
   border-color: rgba(255, 255, 255, 0.09);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 30px -14px rgba(0, 0, 0, 1), 0 0 0 1px rgba(255, 196, 92, 0.06);
 }
-.pill__icon { flex: none; width: 100px; height: 100px; padding: 10px; box-sizing: border-box; background: #0c0c0d; border: 1px solid rgba(255, 255, 255, 0.06); }
+.pill__icon { flex: none; width: 100px; height: 100px; }
 .pill__text { display: flex; flex-direction: column; gap: 2px; }
 .pill__name { font-size: 16px; font-weight: 500; }
 .pill__motion { font-size: 13px; color: var(--muted); line-height: 1.35; }
