@@ -56,7 +56,11 @@ body { font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; o
 body { background-color: var(--bg); }
 .led-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
 .studio { position: relative; z-index: 1; }
-.studio > .main, .studio > .footer { position: relative; z-index: 1; }
+.studio > .main, .studio > .footer, .studio > .ticker { position: relative; z-index: 1; }
+/* the LED ticker across the top */
+.ticker { padding: clamp(20px, 5vh, 48px) 0 0; }
+.marquee { width: 100%; line-height: 0; }
+.marquee canvas { display: block; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 

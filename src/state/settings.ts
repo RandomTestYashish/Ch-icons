@@ -26,7 +26,7 @@ const reduced = !!mq?.matches;
 let state: Settings = {
   playing: !reduced,
   speed: 1,
-  brightness: 1,
+  brightness: 1.25,
   view: location.hash === '#large-preview' ? 'large' : 'grid',
   color: 'colour',
   style: 'stroke',

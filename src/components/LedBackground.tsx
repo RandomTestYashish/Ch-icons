@@ -55,8 +55,8 @@ function palette() {
     green: light ? '0, 128, 76' : '15, 178, 106',
     snow: light ? '70, 110, 140' : '245, 242, 255',
     ground: light ? '140, 150, 168' : '205, 215, 232',
-    tree: light ? '0, 110, 66' : '20, 150, 92',
-    house: light ? '150, 82, 70' : '150, 72, 62',
+    tree: light ? '0, 140, 76' : '0, 200, 110',
+    house: light ? '190, 60, 60' : '210, 60, 70',
     roof: light ? '120, 130, 150' : '225, 232, 245',
     auroraA: light ? '0, 150, 110' : '40, 225, 150',
     auroraB: light ? '40, 130, 200' : '90, 190, 255',
@@ -128,11 +128,11 @@ export function LedBackground() {
         if (star) put(b, cx, groundY - h - 1, colors.gold, a + 0.15);
       };
       for (let x = 4, i = 0; x < cols; i++) {
-        tree(x, far(x), 7 + Math.floor(rnd(i) * 7), 0.2 * k, false);
+        tree(x, far(x), 7 + Math.floor(rnd(i) * 7), 0.28 * k, false);
         x += 14 + Math.floor(rnd(i + 50) * 26);
       }
       for (let x = 10, i = 0; x < cols; i++) {
-        if (rnd(i + 200) < 0.55) tree(x, near(x), 11 + Math.floor(rnd(i + 99) * 8), 0.3 * k, rnd(i + 300) < 0.4);
+        if (rnd(i + 200) < 0.55) tree(x, near(x), 11 + Math.floor(rnd(i + 99) * 8), 0.42 * k, rnd(i + 300) < 0.5);
         x += 30 + Math.floor(rnd(i + 150) * 40);
       }
 
@@ -141,7 +141,7 @@ export function LedBackground() {
       const house = (cx: number, w: number) => {
         const gy = near(cx);
         const h = 7;
-        for (let y = gy - h; y < gy; y++) for (let x = cx; x < cx + w; x++) put(b, x, y, colors.house, 0.28 * k);
+        for (let y = gy - h; y < gy; y++) for (let x = cx; x < cx + w; x++) put(b, x, y, colors.house, 0.4 * k);
         const roofH = Math.ceil(w / 2);
         for (let i = 0; i < roofH; i++) for (let x = cx - 1 + i; x <= cx + w - i; x++) put(b, x, gy - h - roofH + i, colors.roof, 0.34 * k);
         put(b, cx + w - 3, gy - h - roofH + 1, colors.house, 0.3 * k);
@@ -151,9 +151,9 @@ export function LedBackground() {
       [0.03, 0.1, 0.17, 0.81, 0.88, 0.95].forEach((p, i) => house(Math.floor(cols * p), 10 + (i % 3) * 2));
 
       // a crescent moon, top right
-      const mx = Math.floor(cols * 0.86), my = Math.floor(rows * 0.13), r = 7;
+      const mx = Math.floor(cols * 0.9), my = Math.floor(rows * 0.25), r = 7;
       for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
-        if (x * x + y * y <= r * r && (x - 3) * (x - 3) + (y + 2) * (y + 2) > r * r * 0.85) put(b, mx + x, my + y, colors.gold, 0.42);
+        if (x * x + y * y <= r * r && (x - 3) * (x - 3) + (y + 2) * (y + 2) > r * r * 0.85) put(b, mx + x, my + y, colors.gold, 0.6);
       }
 
       // faint fixed stars in the sky
@@ -171,7 +171,7 @@ export function LedBackground() {
         const strength = (0.55 + 0.45 * Math.sin(x * 0.017 + t * 0.27)) * (0.65 + 0.35 * Math.sin(x * 0.31 + t * 0.9));
         for (let dy = -12; dy <= 6; dy++) {
           const fall = Math.exp(-(((dy + 2) / (dy < 0 ? 6 : 3)) ** 2));
-          put(ctx, x, Math.round(yc + dy), dy < -4 ? colors.auroraB : colors.auroraA, 0.13 * strength * fall);
+          put(ctx, x, Math.round(yc + dy), dy < -4 ? colors.auroraB : colors.auroraA, 0.2 * strength * fall);
         }
       }
     };
@@ -185,7 +185,7 @@ export function LedBackground() {
       const x0 = Math.round(-w + p * (cols + w * 2));
       const y0 = Math.round(rows * 0.3 + 4 * Math.sin(p * Math.PI * 2));
       const map: Record<string, RGB> = { r: colors.red, w: colors.star, b: colors.brown, g: colors.gold };
-      SLEIGH.forEach((row, dy) => [...row].forEach((ch, dx) => { if (ch !== '.') put(ctx, x0 + dx, y0 + dy, map[ch], 0.5); }));
+      SLEIGH.forEach((row, dy) => [...row].forEach((ch, dx) => { if (ch !== '.') put(ctx, x0 + dx, y0 + dy, map[ch], 0.7); }));
       for (let i = 1; i < 6; i++) put(ctx, x0 - i * 4, y0 + 3 + ((i * 7 + Math.floor(t * 10)) % 3) - 1, colors.gold, 0.35 - i * 0.05);
     };
 

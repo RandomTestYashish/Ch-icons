@@ -3,7 +3,7 @@ import { IconGrid } from './components/IconGrid';
 import { IconPreviewModal } from './components/IconPreviewModal';
 import { LargePreview } from './components/LargePreview';
 import { LedBackground } from './components/LedBackground';
-import { PlaybackControls } from './components/PlaybackControls';
+import { LedMarquee } from './components/LedMarquee';
 import type { IconId } from './data/icons';
 import { settings, useSettings } from './state/settings';
 
@@ -37,6 +37,9 @@ export function ChristmasPixelStudio() {
     <div className="studio">
       <LedBackground />
       <h1 className="sr-only">Christmas in Pixels</h1>
+      <header className="ticker">
+        <LedMarquee />
+      </header>
       <main className="main">
         {view === 'grid' ? (
           <IconGrid
@@ -50,9 +53,6 @@ export function ChristmasPixelStudio() {
           <LargePreview selected={selected} onSelect={setSelected} />
         )}
       </main>
-      <footer className="footer">
-        <PlaybackControls />
-      </footer>
       {open && <IconPreviewModal id={open} onClose={close} onNavigate={(id) => { setOpen(id); setSelected(id); }} />}
     </div>
   );
