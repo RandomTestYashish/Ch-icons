@@ -23,8 +23,8 @@ const FONT: Record<string, string[]> = {
 
 const ROWS = 7;
 const PAD = 1; // unlit rows above and below the letters
-const COLORS = ['#FF2E4D', '#00D26A', '#FFC93C'];
-const SNOW = '#7FD3FF';
+const COLORS = ['#FF244F', '#00E676', '#FFC247', '#35DFFF'];
+const SNOW = '#A855F7';
 
 /** The phrase as lit columns: each column is ROWS booleans plus a colour. */
 function build(text: string) {
@@ -53,7 +53,7 @@ export function LedMarquee({ text = 'MERRY CHRISTMAS  *  ', label = 'Merry Chris
 
     const size = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      pitch = Math.max(5, Math.min(9, Math.round(el.clientWidth / 190)));
+      pitch = Math.max(4, Math.min(7, Math.round(el.clientWidth / 280)));
       visible = Math.ceil(el.clientWidth / pitch);
       const h = (ROWS + PAD * 2) * pitch;
       canvas.width = Math.round(el.clientWidth * dpr);

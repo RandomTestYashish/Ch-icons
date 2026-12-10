@@ -8,6 +8,8 @@ interface Props {
   id: IconId;
   /** 1 = 16×16 LEDs, 2 = 32×32 LEDs. */
   scale?: 1 | 2;
+  /** Extra LED intensity (active cards). */
+  boost?: number;
   /** Draw at this many times the size, for icons that are enlarged with a CSS transform. */
   oversample?: number;
   hovered?: boolean;
@@ -16,15 +18,19 @@ interface Props {
   introDelay?: number;
   /** Changing this replays the power-on sequence and restarts the loop. */
   replayKey?: number;
+  /** Decorative: hidden from screen readers (the parent names the picture). */
+  decorative?: boolean;
   label: string;
 }
 
 /** Animated LED dot-matrix rendering of one Christmas icon. Fills its container's width. */
-export function PixelIcon({ id, scale = 1, oversample = 1, hovered = false, phaseOffset = 0, introDelay = 0, replayKey = 0, label }: Props) {
+export function PixelIcon({ id, scale = 1, boost = 1, oversample = 1, hovered = false, phaseOffset = 0, introDelay = 0, replayKey = 0, decorative = false, label }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const hoverRef = useRef(hovered);
   hoverRef.current = hovered;
+  const boostRef = useRef(boost);
+  boostRef.current = boost;
 
   useEffect(() => {
     const el = wrap.current!;
@@ -43,7 +49,7 @@ export function PixelIcon({ id, scale = 1, oversample = 1, hovered = false, phas
       const p = still ? r.anim.calm : (((t / period) % 1) + 1) % 1;
       r.render(
         { p, h, large: scale === 2 },
-        { brightness: s.brightness * (1 + 0.12 * h), intro: Math.max(0, intro), mono: s.color === 'mono', stroke: s.style === 'stroke', light: s.theme === 'light' },
+        { brightness: s.brightness * boostRef.current * (1 + 0.12 * h), intro: Math.max(0, intro), mono: s.color === 'mono', stroke: s.style === 'stroke', light: s.theme === 'light' },
       );
     };
 
@@ -56,7 +62,7 @@ export function PixelIcon({ id, scale = 1, oversample = 1, hovered = false, phas
       const moving = s.playing || intro < 2 || h !== hPrev;
       if (s.playing) t += dt * s.speed * (s.reducedMotion ? 0.5 : 1) * (1 + (hoverSpeed - 1) * h);
       if (intro < 2) intro += dt;
-      const look = `${s.brightness}|${s.color}|${s.style}|${s.theme}`;
+      const look = `${s.brightness}|${s.color}|${s.style}|${s.theme}|${boostRef.current}`;
       if (moving || dirty || look !== lastLook) {
         lastLook = look;
         dirty = false;
@@ -91,7 +97,7 @@ export function PixelIcon({ id, scale = 1, oversample = 1, hovered = false, phas
   }, [id, scale, oversample, phaseOffset, introDelay, replayKey]);
 
   return (
-    <div ref={wrap} className="pixel-icon" role="img" aria-label={label}>
+    <div ref={wrap} className="pixel-icon" {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}>
       <canvas ref={canvas} />
     </div>
   );

@@ -1,39 +1,44 @@
 import { useState, type CSSProperties } from 'react';
-import type { IconShape } from '../data/icons';
+import { ANIMATIONS } from '../data/animations';
+import { ICON_BY_ID, type IconId } from '../data/icons';
+import { PALETTE } from '../data/palette';
+import { ACCENT } from '../data/tree';
 import { PixelIcon } from './PixelIcon';
 
 interface Props {
-  icon: IconShape;
-  index: number;
-  onOpen: (id: IconShape['id'], el: HTMLElement) => void;
-  /** Told when the pointer or focus enters (true) or leaves (false). */
-  onHover?: (on: boolean) => void;
-  style?: CSSProperties;
+  id: IconId;
+  /** Seconds after the intro starts when this card switches on. */
+  delay: number;
+  active: boolean;
+  onActivate: (id: IconId, el: HTMLElement) => void;
 }
 
-/** One icon tile: only the LED icon. Its name shows in the preview that opens on tap. */
-export function ChristmasIconCard({ icon, index, onOpen, onHover, style }: Props) {
-  const [hover, setHoverState] = useState(false);
-  const setHover = (on: boolean) => {
-    setHoverState(on);
-    onHover?.(on);
-  };
+/**
+ * One illuminated icon card: a dark rounded tile with a thin neon border in the card's accent,
+ * holding the icon as LED dots. Hover brightens it; click switches it to a stronger, active glow;
+ * clicking the active card opens its 32 × 32 preview.
+ */
+export function ChristmasIconCard({ id, delay, active, onActivate }: Props) {
+  const [hover, setHover] = useState(false);
+  const icon = ICON_BY_ID[id];
+  const accent = PALETTE[ACCENT[id]];
+  const style = { '--accent': accent, '--d': `${delay}s` } as CSSProperties;
   return (
     <button
       type="button"
-      className="tile"
+      className={`card${active ? ' is-active' : ''}`}
       style={style}
-      title={icon.name}
+      data-name={icon.name}
+      aria-pressed={active}
+      aria-label={`${icon.name}. ${ANIMATIONS[id].motion}.${active ? ' Press again to open the large preview.' : ''}`}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onFocus={() => setHover(true)}
       onBlur={() => setHover(false)}
-      onClick={(e) => onOpen(icon.id, e.currentTarget)}
-      aria-label={`${icon.name}: open preview`}
+      onClick={(e) => onActivate(id, e.currentTarget)}
     >
-      <span className="tile__bg" aria-hidden="true" />
-      <span className="tile__icon">
-        <PixelIcon id={icon.id} oversample={1.5} hovered={hover} phaseOffset={(index * 0.37) % 1} introDelay={index * 0.05} label={icon.name} />
+      <span className="card__led">
+        <PixelIcon id={id} hovered={hover || active} boost={active ? 1.35 : 1} introDelay={delay} oversample={1.2} label={icon.name} decorative />
       </span>
     </button>
   );
