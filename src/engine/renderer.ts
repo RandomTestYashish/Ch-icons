@@ -1,0 +1,281 @@
+/**
+ * LED dot-matrix renderer.
+ *
+ * Per frame: evaluate each layer's cells through the icon's animation config,
+ * composite layers (with optional sub-pixel transforms sampled bilinearly, so
+ * swinging parts move smoothly across fixed LEDs), add ambient light, then draw
+ * a soft glow pass and crisp circular LEDs on a canvas.
+ */
+import { ANIMATIONS, type AnimCtx, type IconAnimation, type PixelOut, type Transform } from '../data/animations';
+import type { IconId } from '../data/icons';
+import { RGB_OF, UI, hexToRgb } from '../data/palette';
+import { compileIcon, type CompiledIcon } from './compile';
+
+const OFF = hexToRgb(UI.dotOff);
+
+export interface RenderOptions {
+  brightness: number;
+  /** Seconds since the icon powered on (drives the top-to-bottom reveal); Infinity = done. */
+  intro: number;
+}
+
+let filterSupported: boolean | null = null;
+function supportsFilter(ctx: CanvasRenderingContext2D) {
+  if (filterSupported === null) {
+    try {
+      ctx.filter = 'blur(2px)';
+      filterSupported = ctx.filter === 'blur(2px)';
+      ctx.filter = 'none';
+    } catch {
+      filterSupported = false;
+    }
+  }
+  return filterSupported;
+}
+
+export class DotMatrixRenderer {
+  readonly icon: CompiledIcon;
+  readonly anim: IconAnimation;
+  private ctx: CanvasRenderingContext2D;
+  private layerBuf: Float32Array[];
+  private out: Float32Array;
+  private glow: HTMLCanvasElement;
+  private glowCtx: CanvasRenderingContext2D;
+  private glowImg: ImageData;
+  private bg: HTMLCanvasElement | null = null;
+  private px = 0; // device pixels per LED
+  private po: PixelOut = { b: 1, w: 0 };
+
+  constructor(private canvas: HTMLCanvasElement, id: IconId, scale: 1 | 2) {
+    this.icon = compileIcon(id, scale);
+    this.anim = ANIMATIONS[id];
+    const n = this.icon.n;
+    this.ctx = canvas.getContext('2d')!;
+    this.layerBuf = this.icon.layers.map(() => new Float32Array(n * n * 4));
+    this.out = new Float32Array(n * n * 4);
+    this.glow = document.createElement('canvas');
+    this.glow.width = n;
+    this.glow.height = n;
+    this.glowCtx = this.glow.getContext('2d')!;
+    this.glowImg = this.glowCtx.createImageData(n, n);
+  }
+
+  /** Sizes the canvas to `cssSize` CSS pixels square. */
+  resize(cssSize: number) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const n = this.icon.n;
+    const px = Math.max(1, (cssSize * dpr) / n);
+    if (Math.abs(px - this.px) < 0.01) return;
+    this.px = px;
+    this.canvas.width = Math.round(px * n);
+    this.canvas.height = Math.round(px * n);
+    this.canvas.style.width = `${cssSize}px`;
+    this.canvas.style.height = `${cssSize}px`;
+    this.bg = null;
+  }
+
+  private background() {
+    if (this.bg) return this.bg;
+    const c = document.createElement('canvas');
+    c.width = this.canvas.width;
+    c.height = this.canvas.height;
+    const g = c.getContext('2d')!;
+    const n = this.icon.n;
+    const r = this.px * 0.34;
+    g.fillStyle = UI.dotOff;
+    g.beginPath();
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const cx = (x + 0.5) * this.px;
+        const cy = (y + 0.5) * this.px;
+        g.moveTo(cx + r, cy);
+        g.arc(cx, cy, r, 0, Math.PI * 2);
+      }
+    g.fill();
+    this.bg = c;
+    return c;
+  }
+
+  private evalLayers(actx: AnimCtx) {
+    const { anim } = this;
+    const o = this.po;
+    this.icon.layers.forEach((layer, li) => {
+      const buf = this.layerBuf[li];
+      buf.fill(0);
+      for (const c of layer.cells) {
+        o.b = 1;
+        o.w = 0;
+        o.color = undefined;
+        anim.pixel?.(c, actx, o);
+        const rgb = o.color ? RGB_OF[o.color] : c.rgb;
+        const k = Math.max(0, c.level * o.b);
+        const w = Math.min(1, Math.max(0, o.w));
+        const j = c.i * 4;
+        buf[j] = (rgb[0] + (1 - rgb[0]) * w) * k;
+        buf[j + 1] = (rgb[1] + (1 - rgb[1]) * w) * k;
+        buf[j + 2] = (rgb[2] + (1 - rgb[2]) * w) * k;
+        buf[j + 3] = Math.min(1, k * 1.4);
+      }
+    });
+  }
+
+  private composite(actx: AnimCtx) {
+    const { n, scale } = this.icon;
+    const out = this.out;
+    out.fill(0);
+    this.icon.layers.forEach((layer, li) => {
+      const src = this.layerBuf[li];
+      const t: Transform | null = this.anim.transform?.(layer.id, actx) ?? null;
+      if (!t) {
+        for (let i = 0; i < n * n; i++) this.over(out, i * 4, src[i * 4], src[i * 4 + 1], src[i * 4 + 2], src[i * 4 + 3]);
+        return;
+      }
+      // Inverse-map each destination LED into the layer and sample bilinearly.
+      const s = scale;
+      const px = ((t.px ?? 7.5) + 0.5) * s - 0.5;
+      const py = ((t.py ?? 7.5) + 0.5) * s - 0.5;
+      const cos = Math.cos(-(t.rot ?? 0));
+      const sin = Math.sin(-(t.rot ?? 0));
+      const isx = 1 / (t.sx ?? 1);
+      const isy = 1 / (t.sy ?? 1);
+      const dx = (t.dx ?? 0) * s;
+      const dy = (t.dy ?? 0) * s;
+      for (let Y = 0; Y < n; Y++) {
+        for (let X = 0; X < n; X++) {
+          const ux = X - px - dx;
+          const uy = Y - py - dy;
+          const sx = (ux * cos - uy * sin) * isx + px;
+          const sy = (ux * sin + uy * cos) * isy + py;
+          const x0 = Math.floor(sx);
+          const y0 = Math.floor(sy);
+          const fx = sx - x0;
+          const fy = sy - y0;
+          let r = 0, g = 0, b = 0, a = 0;
+          for (let k = 0; k < 4; k++) {
+            const xx = x0 + (k & 1);
+            const yy = y0 + (k >> 1);
+            if (xx < 0 || yy < 0 || xx >= n || yy >= n) continue;
+            const wgt = ((k & 1) ? fx : 1 - fx) * ((k >> 1) ? fy : 1 - fy);
+            const j = (yy * n + xx) * 4;
+            r += src[j] * wgt;
+            g += src[j + 1] * wgt;
+            b += src[j + 2] * wgt;
+            a += src[j + 3] * wgt;
+          }
+          if (a > 0.001) this.over(out, (Y * n + X) * 4, r, g, b, a);
+        }
+      }
+    });
+  }
+
+  private over(out: Float32Array, j: number, r: number, g: number, b: number, a: number) {
+    const ia = 1 - Math.min(1, a);
+    out[j] = r + out[j] * ia;
+    out[j + 1] = g + out[j + 1] * ia;
+    out[j + 2] = b + out[j + 2] * ia;
+    out[j + 3] = Math.min(1, a + out[j + 3] * ia);
+  }
+
+  private ambient(actx: AnimCtx) {
+    const amb = this.anim.ambient;
+    if (!amb) return;
+    const { n, coords } = this.icon;
+    const o = this.po;
+    for (let i = 0; i < n * n; i++) {
+      const j = i * 4;
+      if (this.out[j + 3] > 0.5) continue;
+      o.b = 0;
+      o.w = 0;
+      o.color = undefined;
+      amb(coords[i * 2], coords[i * 2 + 1], actx, o);
+      if (o.b <= 0.003 || !o.color) continue;
+      const rgb = RGB_OF[o.color];
+      const k = Math.min(1, o.b);
+      this.out[j] += rgb[0] * k;
+      this.out[j + 1] += rgb[1] * k;
+      this.out[j + 2] += rgb[2] * k;
+      this.out[j + 3] = Math.min(1, this.out[j + 3] + k);
+    }
+  }
+
+  render(actx: AnimCtx, opts: RenderOptions) {
+    if (!this.px) return;
+    this.evalLayers(actx);
+    this.composite(actx);
+    this.ambient(actx);
+
+    const { n, coords } = this.icon;
+    const out = this.out;
+    const bright = opts.brightness;
+
+    // Power-on reveal, sweeping top to bottom.
+    if (opts.intro < 2) {
+      for (let i = 0; i < n * n; i++) {
+        const v = coords[i * 2 + 1] / 16;
+        const k = Math.min(1, Math.max(0, (opts.intro * 1.8 - v * 0.9) / 0.35));
+        const j = i * 4;
+        out[j] *= k;
+        out[j + 1] *= k;
+        out[j + 2] *= k;
+        out[j + 3] *= k;
+      }
+    }
+
+    const ctx = this.ctx;
+    const W = this.canvas.width;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, W, W);
+
+    // Glow pass: the frame as a tiny image, blurred and added over the LEDs' area.
+    const img = this.glowImg.data;
+    for (let i = 0; i < n * n; i++) {
+      const j = i * 4;
+      img[j] = Math.min(255, out[j] * bright * 255);
+      img[j + 1] = Math.min(255, out[j + 1] * bright * 255);
+      img[j + 2] = Math.min(255, out[j + 2] * bright * 255);
+      img[j + 3] = 255;
+    }
+    this.glowCtx.putImageData(this.glowImg, 0, 0);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.imageSmoothingEnabled = true;
+    if (supportsFilter(ctx)) {
+      ctx.filter = `blur(${this.px * 0.9}px)`;
+      ctx.globalAlpha = Math.min(1, 0.55 * bright);
+    } else {
+      ctx.globalAlpha = Math.min(1, 0.22 * bright);
+    }
+    ctx.drawImage(this.glow, 0, 0, W, W);
+    ctx.restore();
+
+    ctx.drawImage(this.background(), 0, 0);
+
+    // LEDs.
+    const r = this.px * 0.34;
+    for (let i = 0; i < n * n; i++) {
+      const j = i * 4;
+      const a = out[j + 3];
+      if (a < 0.02) continue;
+      const ia = 1 - a;
+      const R = Math.min(1, OFF[0] * ia + out[j] * bright);
+      const G = Math.min(1, OFF[1] * ia + out[j + 1] * bright);
+      const B = Math.min(1, OFF[2] * ia + out[j + 2] * bright);
+      const X = ((i % n) + 0.5) * this.px;
+      const Y = (Math.floor(i / n) + 0.5) * this.px;
+      ctx.fillStyle = `rgb(${(R * 255) | 0},${(G * 255) | 0},${(B * 255) | 0})`;
+      ctx.beginPath();
+      ctx.arc(X, Y, r, 0, Math.PI * 2);
+      ctx.fill();
+      // Hot LED core.
+      const lum = 0.3 * R + 0.59 * G + 0.11 * B;
+      if (lum > 0.45) {
+        const m = Math.min(0.55, (lum - 0.45) * 1.2);
+        ctx.fillStyle = `rgba(255,255,255,${m.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(X, Y, r * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+}
