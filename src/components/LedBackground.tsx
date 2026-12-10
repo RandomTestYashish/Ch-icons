@@ -11,7 +11,24 @@ const SIZE = 4; // CSS px square size
 const FPS = 30;
 
 interface Blink { cell: number; t: number; dur: number; peak: number }
-interface Flake { col: number; y: number; speed: number; alpha: number; drift: number }
+interface Flake { col: number; y: number; speed: number; alpha: number; drift: number; shape: number }
+
+/** Pixel snowflakes as [dx, dy, brightness] cells around the flake's centre. */
+const SHAPES: [number, number, number][][] = [
+  // tiny: one dot
+  [[0, 0, 1]],
+  // small: a 3 × 3 cross
+  [[0, 0, 1], [1, 0, 0.6], [-1, 0, 0.6], [0, 1, 0.6], [0, -1, 0.6]],
+  // large: a 5 × 5 star flake (arms and diagonals)
+  [
+    [0, 0, 1],
+    [1, 0, 0.75], [-1, 0, 0.75], [0, 1, 0.75], [0, -1, 0.75],
+    [2, 0, 0.5], [-2, 0, 0.5], [0, 2, 0.5], [0, -2, 0.5],
+    [1, 1, 0.45], [-1, 1, 0.45], [1, -1, 0.45], [-1, -1, 0.45],
+  ],
+];
+/** Mix of sizes: mostly crosses, some dots, a few big flakes. */
+const pickShape = () => { const r = Math.random(); return r < 0.3 ? 0 : r < 0.8 ? 1 : 2; };
 
 function palette() {
   const cs = getComputedStyle(document.documentElement);
@@ -19,7 +36,7 @@ function palette() {
   return {
     base: cs.getPropertyValue('--dot').trim() || '#17171a',
     blink: light ? '120, 118, 110' : '200, 214, 230',
-    snow: light ? '120, 150, 170' : '245, 242, 255',
+    snow: light ? '70, 110, 140' : '245, 242, 255',
   };
 }
 
@@ -40,8 +57,9 @@ export function LedBackground() {
       col: Math.floor(Math.random() * cols),
       y: anywhere ? Math.random() * rows : -2 - Math.random() * 10,
       speed: 3 + Math.random() * 6, // rows per second
-      alpha: 0.35 + Math.random() * 0.55,
+      alpha: 0.45 + Math.random() * 0.5,
       drift: 0,
+      shape: pickShape(),
     });
 
     const drawBase = () => {
@@ -79,8 +97,12 @@ export function LedBackground() {
       }
       for (const f of flakes) {
         const row = Math.floor(f.y);
-        // the flake and a short fading trail above it
-        for (let i = 0; i < 3; i++) if (row - i >= 0) square(f.col, row - i, colors.snow, f.alpha * (1 - i * 0.4) * (i ? 0.6 : 1));
+        // the flake drawn from the grid's own squares, snapped to the grid as it falls
+        for (const [dx, dy, k] of SHAPES[f.shape]) {
+          const x = f.col + dx;
+          const y = row + dy;
+          if (x >= 0 && y >= 0 && x < cols && y < rows) square(x, y, colors.snow, f.alpha * k);
+        }
       }
     };
 
