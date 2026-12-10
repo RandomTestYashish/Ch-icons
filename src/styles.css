@@ -112,41 +112,44 @@ h1 {
 }
 
 /* Main */
-.main { flex: 1; display: flex; padding: clamp(20px, 4vh, 40px) var(--pad) clamp(16px, 3vh, 28px); }
+.main { flex: 1; display: flex; padding: clamp(28px, 6vh, 64px) var(--pad); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Grid of pills */
+/* Icon grid: 4 × 4 square tiles, centred on the page with margin on every side */
+:root { --squircle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M70.00 0.00 L77.67 0.03 L80.84 0.13 L83.25 0.29 L85.26 0.52 L87.01 0.81 L88.56 1.16 L89.95 1.59 L91.21 2.08 L92.36 2.64 L93.41 3.28 L94.36 3.99 L95.23 4.77 L96.01 5.64 L96.72 6.59 L97.36 7.64 L97.92 8.79 L98.41 10.05 L98.84 11.44 L99.19 12.99 L99.48 14.74 L99.71 16.75 L99.87 19.16 L99.97 22.33 L100.00 30.00 L100.00 70.00 L99.97 77.67 L99.87 80.84 L99.71 83.25 L99.48 85.26 L99.19 87.01 L98.84 88.56 L98.41 89.95 L97.92 91.21 L97.36 92.36 L96.72 93.41 L96.01 94.36 L95.23 95.23 L94.36 96.01 L93.41 96.72 L92.36 97.36 L91.21 97.92 L89.95 98.41 L88.56 98.84 L87.01 99.19 L85.26 99.48 L83.25 99.71 L80.84 99.87 L77.67 99.97 L70.00 100.00 L30.00 100.00 L22.33 99.97 L19.16 99.87 L16.75 99.71 L14.74 99.48 L12.99 99.19 L11.44 98.84 L10.05 98.41 L8.79 97.92 L7.64 97.36 L6.59 96.72 L5.64 96.01 L4.77 95.23 L3.99 94.36 L3.28 93.41 L2.64 92.36 L2.08 91.21 L1.59 89.95 L1.16 88.56 L0.81 87.01 L0.52 85.26 L0.29 83.25 L0.13 80.84 L0.03 77.67 L0.00 70.00 L0.00 30.00 L0.03 22.33 L0.13 19.16 L0.29 16.75 L0.52 14.74 L0.81 12.99 L1.16 11.44 L1.59 10.05 L2.08 8.79 L2.64 7.64 L3.28 6.59 L3.99 5.64 L4.77 4.77 L5.64 3.99 L6.59 3.28 L7.64 2.64 L8.79 2.08 L10.05 1.59 L11.44 1.16 L12.99 0.81 L14.74 0.52 L16.75 0.29 L19.16 0.13 L22.33 0.03 L30.00 0.00Z'/%3E%3C/svg%3E"); }
 .grid {
-  flex: 1;
+  --gap: clamp(10px, 2vw, 24px);
+  --tile: min(156px, calc((100svh - 210px - 3 * var(--gap)) / 4), calc((100vw - 2 * var(--pad) - 3 * var(--gap)) / 4));
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: minmax(150px, 1fr);
-  gap: clamp(14px, 1.6vw, 22px);
-  align-content: center;
+  grid-template-columns: repeat(4, var(--tile));
+  grid-auto-rows: var(--tile);
+  gap: var(--gap);
+  margin: auto;
 }
-.pill {
-  display: flex;
-  align-items: center;
-  gap: clamp(12px, 1.2vw, 18px);
-  padding: 24px 32px 24px 24px;
-  border-radius: 0;
-  border: 1px solid rgba(255, 255, 255, 0.035);
-  background: var(--pill);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 24px -12px rgba(0, 0, 0, 0.9), 0 2px 6px rgba(0, 0, 0, 0.5);
-  text-align: left;
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
-  max-height: 170px;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  border-radius: 22%;
+  transition: transform 0.25s ease;
 }
-.pill:hover, .pill:focus-visible {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.09);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 30px -14px rgba(0, 0, 0, 1), 0 0 0 1px rgba(255, 196, 92, 0.06);
+/* iOS-style continuous corners (squircle), drawn as a mask so the curve is smooth at any size */
+.tile__bg {
+  position: absolute; inset: 0;
+  background: var(--pill);
+  -webkit-mask: var(--squircle) center / 100% 100% no-repeat;
+  mask: var(--squircle) center / 100% 100% no-repeat;
+  transition: background 0.25s ease;
 }
-.pill__icon { flex: none; width: 100px; height: 100px; }
-.pill__text { display: flex; flex-direction: column; gap: 2px; }
-.pill__name { font-size: 16px; font-weight: 500; }
-.pill__motion { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.tile__icon { position: relative; width: 84%; height: 84%; }
+.tile:hover { transform: translateY(-3px); }
+.tile:hover .tile__bg { background: #0b0b0c; }
+.tile:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+
 
 .pixel-icon { width: 100%; aspect-ratio: 1; }
 .pixel-icon canvas { display: block; }
@@ -223,33 +226,20 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border: 0; bo
 .controls__note { font-size: 12px; color: var(--muted); padding-right: 8px; }
 
 /* Responsive */
-@media (max-width: 1180px) {
-  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 140px; }
-}
 @media (max-width: 860px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 140px; }
   .large { grid-template-columns: 1fr; }
   .large__stage { justify-self: center; width: min(100%, 420px); }
   .large__side { max-width: none; }
 }
 @media (max-width: 600px) {
-  .grid { grid-auto-rows: auto; }
-  .pill { flex-direction: column; gap: 10px; padding: 18px 14px 16px; border-radius: 0; max-height: none; text-align: center; }
-  .pill__motion { display: none; }
-  .pill__name { font-size: 14px; }
   .controls { border-radius: 24px; }
   .slider input { width: 96px; }
   .picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .btn--share { padding: 0 12px; }
   .modal__panel { padding: 28px; }
 }
-@media (max-width: 380px) {
-  .grid { grid-template-columns: 1fr; }
-  .pill { flex-direction: row; text-align: left; }
-  .pill__motion { display: block; }
-}
 @media (prefers-reduced-motion: reduce) {
   .led--twinkle, .toast, .modal, .modal__panel { animation: none; }
-  .pill { transition: none; }
-  .pill:hover { transform: none; }
+  .tile { transition: none; }
+  .tile:hover { transform: none; }
 }
