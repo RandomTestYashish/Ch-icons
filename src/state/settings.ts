@@ -2,12 +2,18 @@
 import { useSyncExternalStore } from 'react';
 
 export type ViewMode = 'grid' | 'large';
+export type ColorMode = 'colour' | 'mono';
+export type IconStyle = 'fill' | 'stroke';
 
 export interface Settings {
   playing: boolean;
   speed: number;
   brightness: number;
   view: ViewMode;
+  /** Christmas colours, or white LEDs only. */
+  color: ColorMode;
+  /** Every LED of the shape, or only its outlines. */
+  style: IconStyle;
   reducedMotion: boolean;
 }
 
@@ -19,6 +25,8 @@ let state: Settings = {
   speed: 1,
   brightness: 1,
   view: location.hash === '#large-preview' ? 'large' : 'grid',
+  color: 'colour',
+  style: 'fill',
   reducedMotion: reduced,
 };
 const listeners = new Set<() => void>();

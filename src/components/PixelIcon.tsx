@@ -33,13 +33,16 @@ export function PixelIcon({ id, scale = 1, hovered = false, phaseOffset = 0, int
     let intro = settings.get().reducedMotion ? 99 : -introDelay;
     let h = 0;
     let dirty = true;
-    let lastBright = -1;
+    let lastLook = '';
 
     const draw = () => {
       const s = settings.get();
       const still = s.reducedMotion && !s.playing;
       const p = still ? r.anim.calm : (((t / period) % 1) + 1) % 1;
-      r.render({ p, h, large: scale === 2 }, { brightness: s.brightness * (1 + 0.12 * h), intro: Math.max(0, intro) });
+      r.render(
+        { p, h, large: scale === 2 },
+        { brightness: s.brightness * (1 + 0.12 * h), intro: Math.max(0, intro), mono: s.color === 'mono', stroke: s.style === 'stroke' },
+      );
     };
 
     const tick = (dt: number) => {
@@ -51,8 +54,9 @@ export function PixelIcon({ id, scale = 1, hovered = false, phaseOffset = 0, int
       const moving = s.playing || intro < 2 || h !== hPrev;
       if (s.playing) t += dt * s.speed * (s.reducedMotion ? 0.5 : 1) * (1 + (hoverSpeed - 1) * h);
       if (intro < 2) intro += dt;
-      if (moving || dirty || s.brightness !== lastBright) {
-        lastBright = s.brightness;
+      const look = `${s.brightness}|${s.color}|${s.style}`;
+      if (moving || dirty || look !== lastLook) {
+        lastLook = look;
         dirty = false;
         draw();
       }

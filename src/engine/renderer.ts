@@ -17,6 +17,10 @@ export interface RenderOptions {
   brightness: number;
   /** Seconds since the icon powered on (drives the top-to-bottom reveal); Infinity = done. */
   intro: number;
+  /** White LEDs only. */
+  mono?: boolean;
+  /** Light only the outlines. */
+  stroke?: boolean;
 }
 
 let filterSupported: boolean | null = null;
@@ -96,6 +100,8 @@ export class DotMatrixRenderer {
     return c;
   }
 
+  private stroke = false;
+
   private evalLayers(actx: AnimCtx) {
     const { anim } = this;
     const o = this.po;
@@ -103,6 +109,7 @@ export class DotMatrixRenderer {
       const buf = this.layerBuf[li];
       buf.fill(0);
       for (const c of layer.cells) {
+        if (this.stroke && !c.edge) continue;
         o.b = 1;
         o.w = 0;
         o.color = undefined;
@@ -200,6 +207,7 @@ export class DotMatrixRenderer {
 
   render(actx: AnimCtx, opts: RenderOptions) {
     if (!this.px) return;
+    this.stroke = !!opts.stroke;
     this.evalLayers(actx);
     this.composite(actx);
     this.ambient(actx);
@@ -207,6 +215,15 @@ export class DotMatrixRenderer {
     const { n, coords } = this.icon;
     const out = this.out;
     const bright = opts.brightness;
+
+    // Black and white: each LED keeps its brightness, lit in white.
+    if (opts.mono) {
+      for (let i = 0; i < n * n; i++) {
+        const j = i * 4;
+        const v = Math.min(1, (0.3 * out[j] + 0.59 * out[j + 1] + 0.11 * out[j + 2]) * 1.4);
+        out[j] = out[j + 1] = out[j + 2] = v;
+      }
+    }
 
     // Power-on reveal, sweeping top to bottom.
     if (opts.intro < 2) {

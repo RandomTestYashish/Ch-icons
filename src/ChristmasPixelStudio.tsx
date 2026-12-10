@@ -3,7 +3,6 @@ import { IconGrid } from './components/IconGrid';
 import { IconPreviewModal } from './components/IconPreviewModal';
 import { LargePreview } from './components/LargePreview';
 import { PlaybackControls } from './components/PlaybackControls';
-import { StudioHeader } from './components/StudioHeader';
 import type { IconId } from './data/icons';
 import { settings, useSettings } from './state/settings';
 
@@ -30,7 +29,7 @@ export function ChristmasPixelStudio() {
 
   return (
     <div className="studio">
-      <StudioHeader />
+      <h1 className="sr-only">Christmas in Pixels</h1>
       <main className="main">
         {view === 'grid' ? (
           <IconGrid

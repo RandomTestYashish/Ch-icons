@@ -1,4 +1,19 @@
-import { settings, useSettings } from '../state/settings';
+import { settings, useSettings, type Settings } from '../state/settings';
+import { SharePreviewButton } from './SharePreviewButton';
+
+/** A two-option switch bound to one setting. */
+function Toggle<K extends 'view' | 'color' | 'style'>({ k, label, options }: { k: K; label: string; options: [Settings[K], string][] }) {
+  const s = useSettings();
+  return (
+    <div className="segmented" role="radiogroup" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button key={String(v)} type="button" role="radio" aria-checked={s[k] === v} className={s[k] === v ? 'is-on' : ''} onClick={() => settings.set({ [k]: v } as Partial<Settings>)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function PlaybackControls() {
   const s = useSettings();
@@ -33,13 +48,10 @@ export function PlaybackControls() {
         <output>{Math.round(s.brightness * 100)}%</output>
       </label>
 
-      <div className="segmented" role="radiogroup" aria-label="View">
-        {(['grid', 'large'] as const).map((v) => (
-          <button key={v} type="button" role="radio" aria-checked={s.view === v} className={s.view === v ? 'is-on' : ''} onClick={() => settings.set({ view: v })}>
-            {v === 'grid' ? 'Grid' : 'Large Preview'}
-          </button>
-        ))}
-      </div>
+      <Toggle k="color" label="Colours" options={[['colour', 'Colour'], ['mono', 'Black & white']]} />
+      <Toggle k="style" label="Icon style" options={[['fill', 'Filled'], ['stroke', 'Stroke']]} />
+      <Toggle k="view" label="View" options={[['grid', 'Grid'], ['large', 'Large Preview']]} />
+      <SharePreviewButton />
 
       {s.reducedMotion && <span className="controls__note">Reduced motion is on: icons start still and play at half speed.</span>}
     </div>

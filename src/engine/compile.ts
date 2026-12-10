@@ -23,6 +23,8 @@ export interface Cell {
   /** Character-group order: e.g. holly berry "1","2","3". */
   group: number;
   meta: number;
+  /** On an outline: next to an unlit LED or to a different colour. Stroke mode lights only these. */
+  edge: boolean;
 }
 
 export interface CompiledLayer {
@@ -127,6 +129,10 @@ export function compileIcon(id: IconId, scale: 1 | 2): CompiledIcon {
           count: tagCount.get(tag) ?? 1,
           group: groupChars.indexOf(ch),
           meta: layer.meta?.[oy * GRID + ox] ?? 0,
+          edge: [[0, -1], [1, 0], [-1, 0], [0, 1]].some(([dx, dy]) => {
+            const nb = rows[Y + dy]?.[X + dx];
+            return nb === undefined || nb === '.' || shape.legend[nb]?.color !== entry.color;
+          }),
         });
       }
     }
