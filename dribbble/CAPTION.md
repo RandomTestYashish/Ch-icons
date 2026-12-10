@@ -1,47 +1,67 @@
-# Dribbble shot: Christmas in Pixels
+# Dribbble shots: Christmas in Pixels
 
-**Video:** `christmas-in-pixels-dribbble.mp4` (1920 × 1080, 30 fps, 26 s, H.264, 8.8 MB)
-**Covers (optional stills):** `cover-dark.jpg`, `cover-light.jpg`
+Two shots, one per icon style. Both are 1600 × 1200 (Dribbble 4:3), 30 fps, 22 s, H.264, no text in frame.
 
----
+| File | Size | Cover still |
+|---|---|---|
+| `christmas-in-pixels-fill.mp4` | 7.0 MB | `cover-fill.jpg` |
+| `christmas-in-pixels-stroke.mp4` | 6.6 MB | `cover-stroke.jpg` |
 
-## Title
-
-Christmas in Pixels: 16 Animated LED Icons
-
-## Description (paste into Dribbble)
-
-Christmas in Pixels ✨ 16 festive icons rebuilt as tiny LED displays, every one with its own animation.
-
-The tree lights cascade from the top, the candle flame flickers, the bells swing, berries on the holly light up one by one, snow drifts inside the stocking, and Santa's sleigh crosses a pixel night sky now and then.
-
-What makes it special:
-
-• Pure code, no images: every icon is a 16 × 16 grid of LEDs drawn live on canvas.
-• 16 individual animations, each looping seamlessly, plus a power-on sweep when the page loads.
-• One set of icons, four looks: dark mode and light mode, filled LEDs or stroke outlines. The stroke version is generated automatically from the same pixel data.
-• Hover any icon and it grows and speeds up; tap it to open a sharper 32 × 32 version.
-• A living background: dot-matrix night sky, northern lights, twinkling stars and falling pixel snow.
-• Built with React, TypeScript and Canvas, and it respects reduced-motion settings.
-
-Which one's your favourite? 🎄
-
-## Tags
-
-christmas, pixel art, led, dot matrix, icon set, animated icons, motion design, holiday, ui animation, dark mode, light mode, generative, canvas, interaction design, festive
-
-## Short version (if you want it tighter)
-
-16 Christmas icons rebuilt as tiny LED displays, each with its own animation. Pure code, no images: dark and light mode, filled or stroke LEDs, hover to grow, tap for a 32 × 32 preview. 🎄
-
----
-
-## What the video shows
+What happens in each video (played at 0.75× for a calm pace):
 
 | Time | Scene |
 |---|---|
-| 0–5.5 s | Dark mode, filled LEDs: icons power on, a tile grows on hover |
-| 5.5–10 s | Dark mode, stroke LEDs |
-| 10–14.5 s | Light mode, stroke LEDs |
-| 14.5–19 s | Light mode, filled LEDs |
-| 19–26 s | A tap opens the candle at 32 × 32, then closes |
+| 0–9 s | Dark mode: the icons power on, then the Santa hat gently lifts and grows |
+| 9–11 s | Smooth fade into light mode |
+| 11–17.5 s | Light mode: the snowflake lifts and grows |
+| 17.5–19 s | Fade back to dark mode |
+| 19–22 s | Dark mode, ready to loop |
+
+---
+
+## Shot 1: Filled
+
+**Title:** Christmas in Pixels: Animated LED Icons
+
+**Description:**
+
+Christmas in Pixels ✨ 16 festive icons rebuilt as tiny LED displays, each with its own little animation.
+
+The tree lights cascade from the top, the candle flickers, the bells swing, holly berries light up one by one, snow drifts inside the stocking, and Santa's sleigh crosses a pixel night sky now and then.
+
+What makes it special:
+• Pure code, no images: every icon is a 16 × 16 grid of LEDs drawn live on canvas.
+• 16 individual, seamlessly looping animations, plus a power-on sweep.
+• Works in dark and light mode, with filled or stroke LEDs, all from the same pixel data.
+• A living dot-matrix sky: northern lights, twinkling stars and falling pixel snow.
+
+Stroke version in the next shot 👉
+
+**Tags:** christmas, pixel art, led, dot matrix, icon set, animated icons, motion design, holiday, dark mode, light mode, ui animation, canvas
+
+---
+
+## Shot 2: Stroke
+
+**Title:** Christmas in Pixels: Stroke LED Icons
+
+**Description:**
+
+The same 16 Christmas icons, now as glowing LED outlines ✨
+
+The stroke style isn't drawn separately: it's generated from each icon's own pixel grid, tracing just the outer edge, so every animation (the flickering candle, the swinging bells, the turning snowflake) carries straight over.
+
+What makes it special:
+• One pixel source, two styles: filled and stroke, in dark and light mode.
+• 16 hand-tuned loops, drawn live as LED dots on canvas, with no image files.
+• Hover any icon and it lifts; tap it for a sharper 32 × 32 view.
+
+Filled version in the previous shot 👈
+
+**Tags:** christmas, pixel art, line icons, stroke icons, led, dot matrix, icon set, animated icons, motion design, holiday, dark mode, light mode
+
+---
+
+## Short caption (if you want one line)
+
+16 Christmas icons as tiny animated LED displays: pure code, dark and light mode, filled and stroke. 🎄
