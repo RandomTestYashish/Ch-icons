@@ -2,6 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!--dev-only-->
+    <script>
+      // GitHub Pages serving the repository root: this file is the dev entry, so open the built site in docs/.
+      if (location.hostname.endsWith('github.io') && !location.pathname.includes('/docs/')) location.replace('docs/' + location.hash);
+    </script>
+    <!--/dev-only-->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Christmas in Pixels</title>
     <meta name="claude:search" content="An interactive showcase of 16 Christmas icons rebuilt as animated LED dot-matrix pixel art inside black pill-shaped cards on a dark background. Hover an icon for a livelier animation, click it for an enlarged preview, and use the playback, speed, brightness and view controls. Resembles a festive LED display or a pixel-art icon set." />

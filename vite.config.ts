@@ -12,7 +12,12 @@ export default defineConfig(({ mode }) => {
     process.env.VITE_PUBLIC_URL = `https://${vercelUrl}`;
   }
   return {
-    plugins: [react(), ...(mode === 'single' ? [viteSingleFile()] : [])],
+    plugins: [
+      react(),
+      // The root index.html redirects github.io visitors to docs/; built copies must not.
+      { name: 'strip-dev-only', apply: 'build', transformIndexHtml: (html: string) => html.replace(/<!--dev-only-->[\s\S]*?<!--\/dev-only-->/, '') },
+      ...(mode === 'single' ? [viteSingleFile()] : []),
+    ],
     build: { outDir: mode === 'single' ? 'dist-single' : 'dist' },
   };
 });
