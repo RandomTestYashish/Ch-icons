@@ -12,6 +12,11 @@ import { RGB_OF, UI, hexToRgb } from '../data/palette';
 import { MARGIN, compileIcon, type CompiledIcon } from './compile';
 
 const OFF = hexToRgb(UI.dotOff);
+/** Light theme: white LED panel with pale unlit dots. */
+const OFF_LIGHT_HEX = '#e2e1db';
+const OFF_LIGHT = hexToRgb(OFF_LIGHT_HEX);
+/** White LEDs would vanish on a white panel; in the light theme they light up in a cool grey. */
+const WHITE_ON_LIGHT: [number, number, number] = [0.6, 0.64, 0.73];
 
 export interface RenderOptions {
   brightness: number;
@@ -19,6 +24,8 @@ export interface RenderOptions {
   intro: number;
   /** White LEDs only. */
   mono?: boolean;
+  /** Light theme: pale panel, LEDs drawn as colour on white. */
+  light?: boolean;
   /** Light only the outlines. */
   stroke?: boolean;
 }
@@ -47,6 +54,7 @@ export class DotMatrixRenderer {
   private glowCtx: CanvasRenderingContext2D;
   private glowImg: ImageData;
   private bg: HTMLCanvasElement | null = null;
+  private bgLight = false;
   private px = 0; // device pixels per LED
   private po: PixelOut = { b: 1, w: 0 };
 
@@ -78,15 +86,16 @@ export class DotMatrixRenderer {
     this.bg = null;
   }
 
-  private background() {
-    if (this.bg) return this.bg;
+  private background(light: boolean) {
+    if (this.bg && this.bgLight === light) return this.bg;
+    this.bgLight = light;
     const c = document.createElement('canvas');
     c.width = this.canvas.width;
     c.height = this.canvas.height;
     const g = c.getContext('2d')!;
     const n = this.icon.n;
     const r = this.px * 0.34;
-    g.fillStyle = UI.dotOff;
+    g.fillStyle = light ? OFF_LIGHT_HEX : UI.dotOff;
     g.beginPath();
     for (let y = 0; y < n; y++)
       for (let x = 0; x < n; x++) {
@@ -247,6 +256,11 @@ export class DotMatrixRenderer {
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, W, W);
 
+    if (opts.light) {
+      this.drawLight(out, bright, !!opts.mono);
+      return;
+    }
+
     // Glow pass: the frame as a tiny image, blurred and added over the LEDs' area.
     const img = this.glowImg.data;
     for (let i = 0; i < n * n; i++) {
@@ -269,7 +283,7 @@ export class DotMatrixRenderer {
     ctx.drawImage(this.glow, 0, 0, W, W);
     ctx.restore();
 
-    ctx.drawImage(this.background(), 0, 0);
+    ctx.drawImage(this.background(false), 0, 0);
 
     // LEDs.
     const r = this.px * 0.34;
@@ -296,6 +310,51 @@ export class DotMatrixRenderer {
         ctx.arc(X, Y, r * 0.45, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+  }
+
+  /** Light theme: pale dots on a white panel; lit LEDs keep their colours (white ones turn cool grey). */
+  private drawLight(out: Float32Array, bright: number, mono: boolean) {
+    const { n } = this.icon;
+    const ctx = this.ctx;
+    const W = this.canvas.width;
+    const img = this.glowImg.data;
+    const col = (j: number): [number, number, number, number] => {
+      const a = Math.min(1, out[j + 3] * bright);
+      if (a < 0.02) return [0, 0, 0, 0];
+      const d = Math.max(out[j + 3], 0.001);
+      let r = Math.min(1, out[j] / d), g = Math.min(1, out[j + 1] / d), b = Math.min(1, out[j + 2] / d);
+      if (mono) [r, g, b] = [0.12, 0.12, 0.14];
+      else if (Math.min(r, g, b) > 0.82) [r, g, b] = WHITE_ON_LIGHT;
+      return [r, g, b, a];
+    };
+
+    // soft coloured halo
+    for (let i = 0; i < n * n; i++) {
+      const [r, g, b, a] = col(i * 4);
+      const j = i * 4;
+      img[j] = r * 255; img[j + 1] = g * 255; img[j + 2] = b * 255; img[j + 3] = a * 255;
+    }
+    this.glowCtx.putImageData(this.glowImg, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    if (supportsFilter(ctx)) ctx.filter = `blur(${this.px * 0.9}px)`;
+    ctx.globalAlpha = 0.28;
+    ctx.drawImage(this.glow, 0, 0, W, W);
+    ctx.restore();
+
+    ctx.drawImage(this.background(true), 0, 0);
+    const rad = this.px * 0.34;
+    for (let i = 0; i < n * n; i++) {
+      const [r, g, b, a] = col(i * 4);
+      if (a < 0.02) continue;
+      const R = OFF_LIGHT[0] * (1 - a) + r * a;
+      const G = OFF_LIGHT[1] * (1 - a) + g * a;
+      const B = OFF_LIGHT[2] * (1 - a) + b * a;
+      ctx.fillStyle = `rgb(${(R * 255) | 0},${(G * 255) | 0},${(B * 255) | 0})`;
+      ctx.beginPath();
+      ctx.arc(((i % n) + 0.5) * this.px, (Math.floor(i / n) + 0.5) * this.px, rad, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 }

@@ -43,7 +43,7 @@ export function PixelIcon({ id, scale = 1, oversample = 1, hovered = false, phas
       const p = still ? r.anim.calm : (((t / period) % 1) + 1) % 1;
       r.render(
         { p, h, large: scale === 2 },
-        { brightness: s.brightness * (1 + 0.12 * h), intro: Math.max(0, intro), mono: s.color === 'mono', stroke: s.style === 'stroke' },
+        { brightness: s.brightness * (1 + 0.12 * h), intro: Math.max(0, intro), mono: s.color === 'mono', stroke: s.style === 'stroke', light: s.theme === 'light' },
       );
     };
 
@@ -56,7 +56,7 @@ export function PixelIcon({ id, scale = 1, oversample = 1, hovered = false, phas
       const moving = s.playing || intro < 2 || h !== hPrev;
       if (s.playing) t += dt * s.speed * (s.reducedMotion ? 0.5 : 1) * (1 + (hoverSpeed - 1) * h);
       if (intro < 2) intro += dt;
-      const look = `${s.brightness}|${s.color}|${s.style}`;
+      const look = `${s.brightness}|${s.color}|${s.style}|${s.theme}`;
       if (moving || dirty || look !== lastLook) {
         lastLook = look;
         dirty = false;
