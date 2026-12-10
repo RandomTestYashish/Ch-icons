@@ -8,6 +8,8 @@ interface Props {
   id: IconId;
   /** 1 = 16×16 LEDs, 2 = 32×32 LEDs. */
   scale?: 1 | 2;
+  /** Draw at this many times the size, for icons that are enlarged with a CSS transform. */
+  oversample?: number;
   hovered?: boolean;
   /** Start the loop at a different point so the grid never moves in unison. */
   phaseOffset?: number;
@@ -18,7 +20,7 @@ interface Props {
 }
 
 /** Animated LED dot-matrix rendering of one Christmas icon. Fills its container's width. */
-export function PixelIcon({ id, scale = 1, hovered = false, phaseOffset = 0, introDelay = 0, replayKey = 0, label }: Props) {
+export function PixelIcon({ id, scale = 1, oversample = 1, hovered = false, phaseOffset = 0, introDelay = 0, replayKey = 0, label }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const hoverRef = useRef(hovered);
@@ -75,7 +77,7 @@ export function PixelIcon({ id, scale = 1, hovered = false, phaseOffset = 0, int
     io.observe(el);
 
     const ro = new ResizeObserver(() => {
-      r.resize(el.clientWidth);
+      r.resize(el.clientWidth, oversample);
       dirty = true;
       draw();
     });
@@ -86,7 +88,7 @@ export function PixelIcon({ id, scale = 1, hovered = false, phaseOffset = 0, int
       ro.disconnect();
       unsub?.();
     };
-  }, [id, scale, phaseOffset, introDelay, replayKey]);
+  }, [id, scale, oversample, phaseOffset, introDelay, replayKey]);
 
   return (
     <div ref={wrap} className="pixel-icon" role="img" aria-label={label}>

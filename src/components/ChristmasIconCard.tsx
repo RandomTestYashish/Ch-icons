@@ -33,7 +33,7 @@ export function ChristmasIconCard({ icon, index, onOpen, onHover, style }: Props
     >
       <span className="tile__bg" aria-hidden="true" />
       <span className="tile__icon">
-        <PixelIcon id={icon.id} hovered={hover} phaseOffset={(index * 0.37) % 1} introDelay={index * 0.05} label={icon.name} />
+        <PixelIcon id={icon.id} oversample={1.5} hovered={hover} phaseOffset={(index * 0.37) % 1} introDelay={index * 0.05} label={icon.name} />
       </span>
     </button>
   );

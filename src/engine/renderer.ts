@@ -64,9 +64,9 @@ export class DotMatrixRenderer {
     this.glowImg = this.glowCtx.createImageData(n, n);
   }
 
-  /** Sizes the canvas to `cssSize` CSS pixels square. */
-  resize(cssSize: number) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  /** Sizes the canvas to `cssSize` CSS pixels square; `oversample` draws extra pixels so it stays sharp when scaled up. */
+  resize(cssSize: number, oversample = 1) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2) * oversample;
     const n = this.icon.n;
     const px = Math.max(1, (cssSize * dpr) / n);
     if (Math.abs(px - this.px) < 0.01) return;
