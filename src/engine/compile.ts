@@ -23,7 +23,7 @@ export interface Cell {
   /** Character-group order: e.g. holly berry "1","2","3". */
   group: number;
   meta: number;
-  /** On an outline: next to an unlit LED or to a different colour. Stroke mode lights only these. */
+  /** On the outline of the whole drawing. Stroke mode lights only these. */
   edge: boolean;
 }
 
@@ -103,6 +103,10 @@ export function compileIcon(id: IconId, scale: 1 | 2): CompiledIcon {
   // Cell centres in the drawing's own 16-grid units (the margin lies at -2..-1 and 16..17), so animations are unchanged.
   const toUnit = (X: number) => (X + 0.5) / scale - 0.5 - MARGIN;
 
+  // The whole drawing (every layer) at this scale: stroke mode outlines its silhouette.
+  const scaledLayers = shape.layers.map((l) => (scale === 2 ? scale2x(pad(l.rows)) : pad(l.rows)));
+  const filled = (X: number, Y: number) => scaledLayers.some((r) => (r[Y]?.[X] ?? '.') !== '.');
+
   const layers: CompiledLayer[] = shape.layers.map((layer: IconLayer) => {
     const padded = pad(layer.rows);
     const rows = scale === 2 ? scale2x(padded) : padded;
@@ -140,10 +144,8 @@ export function compileIcon(id: IconId, scale: 1 | 2): CompiledIcon {
           count: tagCount.get(tag) ?? 1,
           group: groupChars.indexOf(ch),
           meta: layer.meta?.[oy * GRID + ox] ?? 0,
-          edge: [[0, -1], [1, 0], [-1, 0], [0, 1]].some(([dx, dy]) => {
-            const nb = rows[Y + dy]?.[X + dx];
-            return nb === undefined || nb === '.' || shape.legend[nb]?.color !== entry.color;
-          }),
+          // On the silhouette's outline: some neighbour (8 directions) is outside the drawing.
+          edge: [[0, -1], [1, 0], [-1, 0], [0, 1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([dx, dy]) => !filled(X + dx, Y + dy)),
         });
       }
     }

@@ -2,7 +2,7 @@ import { settings, useSettings, type Settings } from '../state/settings';
 import { SharePreviewButton } from './SharePreviewButton';
 
 /** A two-option switch bound to one setting. */
-function Toggle<K extends 'view' | 'color' | 'style'>({ k, label, options }: { k: K; label: string; options: [Settings[K], string][] }) {
+function Toggle<K extends 'view' | 'color' | 'style' | 'theme'>({ k, label, options }: { k: K; label: string; options: [Settings[K], string][] }) {
   const s = useSettings();
   return (
     <div className="segmented" role="radiogroup" aria-label={label}>
@@ -48,9 +48,10 @@ export function PlaybackControls() {
         <output>{Math.round(s.brightness * 100)}%</output>
       </label>
 
-      <Toggle k="color" label="Colours" options={[['colour', 'Colour'], ['mono', 'Black & white']]} />
+      <Toggle k="color" label="Colours" options={[['colour', 'Colour'], ['mono', 'B&W']]} />
       <Toggle k="style" label="Icon style" options={[['fill', 'Filled'], ['stroke', 'Stroke']]} />
-      <Toggle k="view" label="View" options={[['grid', 'Grid'], ['large', 'Large Preview']]} />
+      <Toggle k="theme" label="Theme" options={[['dark', 'Dark'], ['light', 'Light']]} />
+      <Toggle k="view" label="View" options={[['grid', 'Grid'], ['large', 'Large']]} />
       <SharePreviewButton />
 
       {s.reducedMotion && <span className="controls__note">Reduced motion is on: icons start still and play at half speed.</span>}

@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 export type ViewMode = 'grid' | 'large';
 export type ColorMode = 'colour' | 'mono';
 export type IconStyle = 'fill' | 'stroke';
+export type Theme = 'dark' | 'light';
 
 export interface Settings {
   playing: boolean;
@@ -14,6 +15,8 @@ export interface Settings {
   color: ColorMode;
   /** Every LED of the shape, or only its outlines. */
   style: IconStyle;
+  /** Page theme. The LED panels stay dark in both. */
+  theme: Theme;
   reducedMotion: boolean;
 }
 
@@ -27,6 +30,7 @@ let state: Settings = {
   view: location.hash === '#large-preview' ? 'large' : 'grid',
   color: 'colour',
   style: 'fill',
+  theme: 'dark',
   reducedMotion: reduced,
 };
 const listeners = new Set<() => void>();

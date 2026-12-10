@@ -7,7 +7,12 @@ import type { IconId } from './data/icons';
 import { settings, useSettings } from './state/settings';
 
 export function ChristmasPixelStudio() {
-  const { view } = useSettings();
+  const { view, theme } = useSettings();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#efeee9' : '#070708');
+  }, [theme]);
   const [open, setOpen] = useState<IconId | null>(null);
   const [selected, setSelected] = useState<IconId>('tree-decorated');
   const opener = useRef<HTMLElement | null>(null);
