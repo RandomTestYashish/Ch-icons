@@ -3,3 +3,8 @@ dist
 dist-single
 .vercel
 .env*
+
+# local tooling (not part of the site)
+.claude/
+skills-lock.json
+.taste-skill/
