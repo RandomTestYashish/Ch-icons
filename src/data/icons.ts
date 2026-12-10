@@ -46,8 +46,7 @@ export type IconId =
   | 'snowflake'
   | 'angel'
   | 'bow'
-  | 'mitten'
-  | 'snow-globe';
+  | 'mitten';
 
 export interface IconShape {
   id: IconId;
@@ -184,36 +183,11 @@ function snowflake(): string[] {
   return g.map((r) => r.join(''));
 }
 
-
-/** Snow globe: a glass sphere with a little tree on snow inside, on a purple base with a gold rim. */
-function snowGlobe(): string[] {
-  const rows: string[] = [];
-  for (let y = 0; y < GRID; y++) {
-    let row = '';
-    for (let x = 0; x < GRID; x++) {
-      const d = Math.hypot(x - 7.5, y - 6.2);
-      let ch = '.';
-      if (y >= 12) {
-        const half = y === 12 ? 4 : y === 13 ? 5 : 6;
-        if (Math.abs(x - 7.5) <= half) ch = y === 12 ? 'Y' : 'P';
-      } else if (d > 5.6 && d <= 6.6) ch = 'g';
-      else if (d <= 5.6) {
-        if (y >= 10) ch = 'W'; // snow on the ground
-        else if (y >= 5 && Math.abs(x - 7.5) <= (y - 4) * 0.55) ch = y === 5 ? 'Y' : 'T'; // little tree
-        else if (y === 9 && Math.abs(x - 7.5) < 0.6) ch = 'n';
-      }
-      row += ch;
-    }
-    rows.push(row);
-  }
-  return rows;
-}
-
 /* --------------------------------------------------------------- the icons */
 
 const decoratedTree: IconShape = {
   id: 'tree-decorated',
-  name: 'Christmas Tree',
+  name: 'Decorated Tree',
   legend: {
     Y: { color: 'gold', tag: 'star' },
     G: { color: 'green', tag: 'needle' },
@@ -287,11 +261,10 @@ const reindeer: IconShape = {
 
 const minimalTree: IconShape = {
   id: 'tree-minimal',
-  name: 'Snowy Tree',
+  name: 'Minimal Tree',
   legend: {
     Y: { color: 'gold', tag: 'star' },
     G: { color: 'green', tag: 'outline' },
-    W: { color: 'snow', tag: 'snow' },
     L: { color: 'gold', tag: 'light' },
     g: { color: 'brown', level: 0.55 },
   },
@@ -304,14 +277,14 @@ const minimalTree: IconShape = {
         '.......Y........',
         '......G.G.......',
         '.....G.L.G......',
-        '....WGG.GGW.....',
+        '....GGG.GGG.....',
         '.....G...G......',
         '....G.L.L.G.....',
-        '...WGG...GGW....',
+        '...GGG...GGG....',
         '....G.....G.....',
         '...G.L.L.L.G....',
         '..G.........G...',
-        '.WWGGGWWWGGGWW..',
+        '.GGGGGGGGGGGGG..',
         '......ggg.......',
         '......ggg.......',
         '................',
@@ -401,7 +374,7 @@ const holly: IconShape = {
 
 const bauble: IconShape = {
   id: 'bauble',
-  name: 'Ornament',
+  name: 'Bauble',
   legend: {
     k: { color: 'gold', level: 0.55, tag: 'hook' },
     Y: { color: 'gold', tag: 'cap' },
@@ -502,7 +475,7 @@ const bells: IconShape = {
 
 const gift: IconShape = {
   id: 'gift',
-  name: 'Gift Box',
+  name: 'Gift',
   legend: {
     R: { color: 'red', tag: 'bow' },
     K: { color: 'red', level: 0.75, tag: 'knot' },
@@ -728,22 +701,7 @@ const mitten: IconShape = {
   ],
 };
 
-
-const snowGlobeIcon: IconShape = {
-  id: 'snow-globe',
-  name: 'Snow Globe',
-  legend: {
-    g: { color: 'ice', level: 0.75, tag: 'glass' },
-    W: { color: 'snow', level: 0.85, tag: 'ground' },
-    T: { color: 'green', tag: 'tree' },
-    Y: { color: 'gold', tag: 'gold' },
-    n: { color: 'brown', tag: 'trunk' },
-    P: { color: 'purple', tag: 'base' },
-  },
-  layers: [{ id: 'main', rows: snowGlobe() }],
-};
-
-/** The 16 icons shown, in tree order (the brief's list). */
+/** Order matches the reference icon sheet. */
 export const ICONS: IconShape[] = [
   decoratedTree,
   reindeer,
@@ -760,10 +718,7 @@ export const ICONS: IconShape[] = [
   snowflakeIcon,
   angel,
   bow,
-  snowGlobeIcon,
+  mitten,
 ];
 
-/** Every shape, including ones not shown in the current set (the mitten). */
-const ALL_SHAPES: IconShape[] = [...ICONS, mitten];
-
-export const ICON_BY_ID = Object.fromEntries(ALL_SHAPES.map((i) => [i.id, i])) as Record<IconId, IconShape>;
+export const ICON_BY_ID = Object.fromEntries(ICONS.map((i) => [i.id, i])) as Record<IconId, IconShape>;

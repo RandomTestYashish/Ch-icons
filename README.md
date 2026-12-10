@@ -1,46 +1,31 @@
-# Christmas in Pixels: Neon LED Christmas Tree
+# Christmas in Pixels
 
-An interactive LED installation in the browser: 16 animated pixel Christmas icons arranged as a
-five-tier Christmas tree (1, 2, 3, 4, 6 cards) with a pixel star, golden LED garland, glowing trunk,
-a "MERRY CHRISTMAS" LED ticker, a "Merry Christmas" greeting, and a starry dot-matrix night.
+16 Christmas icons rebuilt as animated LED dot-matrix art inside black pill cards (React + Vite + Canvas).
 
 ## Run locally
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # production build in dist/
+npm run build      # static site in dist/ (deploy anywhere, e.g. Vercel)
 ```
 
 ## Structure
-- `src/data/icons.ts`: the 16 icons as 16x16 LED grids (legend: colour, brightness, tag)
-- `src/data/animations.ts`: each icon's own animation (loop, per-LED light, transforms, particles)
-- `src/data/tree.ts`: tier layout, card accent colours, and the switch-on timeline
-- `src/data/palette.ts`: Midnight Navy, Deep Black, Emerald, Christmas Red, Champagne Gold, Ice Blue, Neon Purple, Warm White
-- `src/engine/`: LED renderer (canvas), Scale2x for the 32x32 preview, shared animation loop
-- `src/components/`: `ChristmasExperience`, `ChristmasTree`, `ChristmasTreeTier`, `ChristmasIconCard`,
-  `ChristmasGarland`, `PixelStar`, `PixelTrunk`, `PixelBackground`, `ChristmasGreeting`, `LedMarquee`,
-  `AnimationControls`, `SharePreview`, `IconPreviewModal`, `PixelIcon`
-- `src/styles/`: `christmas-tokens.css`, `christmas-layout.css`, `christmas-animations.css`
+- `src/data/icons.ts`: pixel-grid shape data for all 16 icons (16×16, legend → colour, level, tag)
+- `src/data/animations.ts`: one animation config per icon (loop period, per-pixel light, layer transforms, ambient particles)
+- `src/data/palette.ts`: the Christmas palette
+- `src/engine/`: compiler (Scale2x upscaling for the 32×32 preview), canvas renderer, shared rAF ticker
+- `src/components/`: `StudioHeader`, `IconGrid`, `ChristmasIconCard`, `PixelIcon`, `AnimatedPixel`, `IconPreviewModal`, `LargePreview`, `PlaybackControls`, `SharePreviewButton`
 
-## Interactions
-- Hover a card: it lifts, glows brighter and shows its name. Click: it switches to a stronger, active
-  glow. Click it again: the 32x32 preview opens (arrows move between icons, Esc closes).
-- Controls: Replay (the switch-on sequence), Ambient (background stars, particles, snow and the
-  garland's travelling lights), Reset, Share Preview.
-- Respects `prefers-reduced-motion`: the scene appears at once and holds still.
-
-## Share Preview
-Copies the page's own address when it is served from a real host. As a fallback it uses
-`VITE_PUBLIC_URL`, which is set automatically on Vercel at build time. If the clipboard is blocked,
-it shows the link to copy by hand. It never invents a URL.
-
-## Deploy
-**Vercel** (Vite is detected automatically: build `npm run build`, output `dist`):
+## Deploying to Vercel
 ```bash
 npx vercel          # first time: link or create the project
 npx vercel --prod   # production deploy
 ```
+Vercel detects Vite automatically (build `npm run build`, output `dist`). The Share Preview button copies the page's own URL when it is served from a real host. `VITE_PUBLIC_URL` is set from Vercel's URL at build time as a fallback. On a local server it reports that there's no public link yet instead of copying a fake one.
 
-**GitHub Pages** (already set up for this repo): `docs/index.html` is a self-contained build.
-After changes run `npm run build:pages`, commit and push to `main`. It is served at
-https://randomtestyashish.github.io/Ch-icons/ (Settings, Pages: branch `main`).
+`npm run build:single` builds a single self-contained `dist-single/index.html` (used for the claude.ai preview).
+
+## GitHub Pages
+`docs/index.html` is a prebuilt, self-contained copy of the site. To publish it:
+Settings → Pages → Source: "Deploy from a branch" → branch `main`, folder `/docs` → Save.
+It will be served at https://randomtestyashish.github.io/Ch-icons/. After changes, run `npm run build:pages`, commit and push.

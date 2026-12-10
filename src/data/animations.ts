@@ -105,7 +105,7 @@ export const ANIMATIONS: Record<IconId, IconAnimation> = {
   },
 
   reindeer: {
-    motion: 'Head bobs, antlers sparkle',
+    motion: 'Antlers glow, legs gallop',
     period: 3.2,
     calm: 0.06,
     pixel(c, { p, h }, o) {
@@ -126,15 +126,6 @@ export const ANIMATIONS: Record<IconId, IconAnimation> = {
       return { dy: -(0.35 + 0.35 * h) * Math.abs(Math.sin(TAU * p * 4)) };
     },
     ambient(x, y, { p, h }, o) {
-      // sparkle around the antlers
-      if (y < 4 && x > 6 && x < 16 && hash(x, y, 9) > 0.78) {
-        const s = Math.pow(wave(p * 2 + hash(x, y, 4)), 10);
-        if (s > 0.05) {
-          o.b = s * (0.7 + 0.3 * h);
-          o.color = 'gold';
-          return;
-        }
-      }
       if (y < 13.5 || y > 14.5) return;
       const d = (((x + p * 32) % 4) + 4) % 4;
       const k = Math.max(0, 1 - Math.min(d, 4 - d));
@@ -161,38 +152,24 @@ export const ANIMATIONS: Record<IconId, IconAnimation> = {
         o.w = 0.3 * tw;
       } else if (c.tag === 'outline') {
         o.b = 0.82 + 0.1 * wave(p - c.y * 0.04);
-      } else if (c.tag === 'snow') {
-        const s = Math.pow(wave(p * 2 + hash(Math.round(c.x), Math.round(c.y))), 8);
-        o.b = 0.8 + 0.2 * s;
-        o.w = 0.5 * s;
-      }
-    },
-    ambient(x, y, { p, h }, o) {
-      const col = Math.round(x);
-      if (hash(col, 3) < 0.45) return;
-      const fy = ((p * 2 + hash(col, 11)) % 1) * 18 - 1;
-      const k = Math.max(0, 1 - Math.abs(y - fy) * 1.6);
-      if (k > 0.02) {
-        o.b = k * (0.45 + 0.3 * h);
-        o.color = 'snow';
       }
     },
   },
 
   'candy-cane': {
-    motion: 'Glow pulses, light travels the curve',
+    motion: 'Light travels along the curve',
     period: 2.8,
     calm: 0.3,
     pixel(c, { p, h }, o) {
       let boost = Math.exp(-((((p - c.meta) % 1) + 1) % 1) * 9);
       if (h > 0.01) boost = Math.max(boost, h * Math.exp(-((((p + 0.5 - c.meta) % 1) + 1) % 1) * 9));
-      o.b = (0.55 + 0.45 * boost) * (0.82 + 0.18 * wave(p * 2));
+      o.b = 0.55 + 0.45 * boost;
       o.w = 0.5 * boost;
     },
   },
 
   'santa-hat': {
-    motion: 'Floats softly, trim sparkles',
+    motion: 'Trim sparkles, pom-pom pulses',
     period: 2.4,
     calm: 0,
     pixel(c, { p, h }, o) {
@@ -208,12 +185,12 @@ export const ANIMATIONS: Record<IconId, IconAnimation> = {
       }
     },
     transform(layer, { p, h }) {
-      const float = -0.6 * Math.sin(TAU * p);
       if (layer === 'pom') {
         const s = 1 + (0.1 + 0.12 * h) * wave(p);
-        return { sx: s, sy: s, px: 13, py: 9, rot: 0, dy: float };
+        return { sx: s, sy: s, px: 13, py: 9, rot: 0 };
       }
-      return { rot: 0.06 * h * Math.sin(TAU * p * 2), px: 7, py: 12, dy: float };
+      if (h > 0.01) return { rot: 0.06 * h * Math.sin(TAU * p * 2), px: 7, py: 12 };
+      return null;
     },
   },
 
@@ -266,7 +243,7 @@ export const ANIMATIONS: Record<IconId, IconAnimation> = {
   },
 
   stocking: {
-    motion: 'Small bounce, snow drifts inside',
+    motion: 'Snow drifts inside',
     period: 3,
     calm: 0.4,
     pixel(c, { p, h }, o) {
@@ -286,9 +263,6 @@ export const ANIMATIONS: Record<IconId, IconAnimation> = {
         o.w = 0.4 * s;
         o.b = 0.8 + 0.2 * s;
       }
-    },
-    transform(_l, { p, h }) {
-      return { dy: -(0.5 + 0.5 * h) * Math.pow(Math.abs(Math.sin(TAU * p)), 3) };
     },
   },
 
@@ -413,8 +387,8 @@ export const ANIMATIONS: Record<IconId, IconAnimation> = {
   },
 
   snowflake: {
-    motion: 'Turns slowly, light runs its branches',
-    period: 6.4,
+    motion: 'Light rotates through its branches',
+    period: 3.2,
     calm: 0.125,
     pixel(c, { p, h }, o) {
       if (c.tag === 'center') {
@@ -425,20 +399,17 @@ export const ANIMATIONS: Record<IconId, IconAnimation> = {
       const a = (Math.atan2(c.y - 7, c.x - 7) / TAU + 1) % 1;
       const beams = h > 0.3 ? 4 : 2;
       let d = 1;
-      for (let k = 0; k < beams; k++) d = Math.min(d, cyc(a, p * 2 + k / beams));
+      for (let k = 0; k < beams; k++) d = Math.min(d, cyc(a, p + k / beams));
       const g = Math.exp(-(d * d) / 0.006);
       const r = Math.hypot(c.x - 7, c.y - 7) / 7;
-      const ripple = Math.exp(-((r - ((p * 4) % 1)) ** 2) / 0.01) * 0.3;
-      o.b = 0.55 + 0.45 * Math.max(g, ripple);
+      const ripple = Math.exp(-((r - ((p * 2) % 1)) ** 2) / 0.01) * 0.3;
+      o.b = 0.35 + 0.65 * Math.max(g, ripple);
       o.w = 0.55 * g;
-    },
-    transform(_l, { p }) {
-      return { rot: p * (Math.PI / 2), px: 7, py: 7 };
     },
   },
 
   angel: {
-    motion: 'Wings shimmer, the trumpet glows',
+    motion: 'Trumpet glows, notes of light expand',
     period: 2.6,
     calm: 0.35,
     pixel(c, { p, h }, o) {
@@ -451,10 +422,7 @@ export const ANIMATIONS: Record<IconId, IconAnimation> = {
         o.b = 0.65 + 0.35 * g;
         o.w = 0.2 * g;
       } else if (c.tag === 'wing') {
-        const sh = wave(p * 2 - c.x * 0.12 - c.y * 0.06);
-        o.b = 0.7 + 0.3 * sh;
-        if (sh > 0.72) o.color = 'purple';
-        o.w = 0.2 * sh;
+        o.b = 0.75 + 0.2 * wave(p - c.x * 0.05);
       }
     },
     ambient(x, y, { p, h }, o) {
@@ -493,42 +461,6 @@ export const ANIMATIONS: Record<IconId, IconAnimation> = {
       const g = Math.exp(-(cyc(p, peak + (dist - 0.5) * 0.15) ** 2) / 0.012);
       o.b = 0.4 + 0.6 * g;
       o.w = 0.3 * g;
-    },
-  },
-
-  'snow-globe': {
-    motion: 'Snow falls inside the glass',
-    period: 3.6,
-    calm: 0.3,
-    pixel(c, { p, h }, o) {
-      if (c.tag === 'glass') {
-        // a glint travelling round the glass
-        const a = (Math.atan2(c.y - 6.2, c.x - 7.5) / TAU + 1) % 1;
-        const g = Math.exp(-(cyc(a, p) ** 2) / 0.004);
-        o.b = 0.55 + 0.45 * g;
-        o.w = 0.6 * g;
-      } else if (c.tag === 'tree' || c.tag === 'gold') {
-        o.b = 0.85 + 0.15 * wave(p * 2 + c.y * 0.1);
-        if (c.tag === 'gold') o.w = 0.3 * wave(p * 3);
-      } else if (c.tag === 'base') {
-        o.b = 0.75 + 0.2 * wave(p - c.x * 0.05);
-      }
-      if (h > 0.01 && c.tag !== 'base') o.b *= 1 + 0.15 * h;
-    },
-    ambient(x, y, { p, h }, o) {
-      if (Math.hypot(x - 7.5, y - 6.2) > 5.2 || y > 9.6) return;
-      const col = Math.round(x);
-      const lanes = h > 0.3 ? 2 : 1;
-      let k = 0;
-      for (let l = 0; l < lanes; l++) {
-        if (hash(col, l, 5) < 0.35) continue;
-        const fy = ((p * (1 + (col % 2)) + hash(col, 2, l)) % 1) * 10.5;
-        k = Math.max(k, Math.max(0, 1 - Math.abs(y - fy) * 1.5));
-      }
-      if (k > 0.02) {
-        o.b = k * 0.95;
-        o.color = 'snow';
-      }
     },
   },
 

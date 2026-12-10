@@ -1,6 +1,7 @@
-/** Global experience settings, readable every frame without React re-renders. */
+/** Global playback settings, readable every frame without React re-renders. */
 import { useSyncExternalStore } from 'react';
 
+export type ViewMode = 'grid' | 'large';
 export type ColorMode = 'colour' | 'mono';
 export type IconStyle = 'fill' | 'stroke';
 export type Theme = 'dark' | 'light';
@@ -9,30 +10,29 @@ export interface Settings {
   playing: boolean;
   speed: number;
   brightness: number;
+  view: ViewMode;
   /** Christmas colours, or white LEDs only. */
   color: ColorMode;
   /** Every LED of the shape, or only its outlines. */
   style: IconStyle;
+  /** Page theme. The LED panels stay dark in both. */
   theme: Theme;
-  /** Background stars, particles, snow and the garland's travelling lights. */
-  ambient: boolean;
   reducedMotion: boolean;
 }
 
 const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 const reduced = !!mq?.matches;
 
-export const DEFAULTS: Omit<Settings, 'reducedMotion'> = {
-  playing: true,
+let state: Settings = {
+  playing: !reduced,
   speed: 1,
-  brightness: 1.2,
+  brightness: 1.25,
+  view: location.hash === '#large-preview' ? 'large' : 'grid',
   color: 'colour',
-  style: 'fill',
+  style: 'stroke',
   theme: 'dark',
-  ambient: true,
+  reducedMotion: reduced,
 };
-
-let state: Settings = { ...DEFAULTS, playing: !reduced, reducedMotion: reduced };
 const listeners = new Set<() => void>();
 
 export const settings = {
@@ -40,10 +40,6 @@ export const settings = {
   set(patch: Partial<Settings>) {
     state = { ...state, ...patch };
     listeners.forEach((l) => l());
-  },
-  /** Back to the defaults (reduced motion still respected). */
-  reset() {
-    settings.set({ ...DEFAULTS, playing: !state.reducedMotion });
   },
   subscribe(l: () => void) {
     listeners.add(l);

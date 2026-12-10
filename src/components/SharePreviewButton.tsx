@@ -71,7 +71,7 @@ export function SharePreviewButton() {
 
   return (
     <div className="share">
-      <button type="button" className="ctl ctl--share" onClick={onClick}>
+      <button type="button" className="btn btn--share" onClick={onClick}>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
           <path
             d="M6.5 9.5l3-3M7 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M9 11.5l-1 1A2.5 2.5 0 014.5 9l1-1"
