@@ -10,7 +10,7 @@ const PITCH = 6; // CSS px from one square to the next
 const SIZE = 4; // CSS px square size
 const FPS = 30;
 
-interface Blink { cell: number; t: number; dur: number; peak: number }
+interface Blink { cell: number; t: number; dur: number; peak: number; rgb: string }
 interface Flake { col: number; y: number; speed: number; alpha: number; drift: number; shape: number }
 
 /** Pixel snowflakes as [dx, dy, brightness] cells around the flake's centre. */
@@ -35,7 +35,8 @@ function palette() {
   const light = document.documentElement.dataset.theme === 'light';
   return {
     base: cs.getPropertyValue('--dot').trim() || '#17171a',
-    blink: light ? '120, 118, 110' : '200, 214, 230',
+    // festive blinks: Christmas red and evergreen
+    blink: light ? ['214, 40, 58', '0, 128, 76'] : ['255, 48, 69', '15, 178, 106'],
     snow: light ? '70, 110, 140' : '245, 242, 255',
   };
 }
@@ -93,7 +94,7 @@ export function LedBackground() {
       ctx.drawImage(base, 0, 0);
       for (const b of blinks) {
         const k = Math.sin(Math.PI * Math.min(1, b.t / b.dur));
-        if (k > 0.01) square(b.cell % cols, Math.floor(b.cell / cols), colors.blink, k * b.peak);
+        if (k > 0.01) square(b.cell % cols, Math.floor(b.cell / cols), b.rgb, k * b.peak);
       }
       for (const f of flakes) {
         const row = Math.floor(f.y);
@@ -111,7 +112,7 @@ export function LedBackground() {
       const target = Math.round(cols * rows * 0.012);
       const spawn = Math.max(0, target - blinks.length);
       for (let i = 0; i < Math.min(spawn, 40); i++)
-        blinks.push({ cell: Math.floor(Math.random() * cols * rows), t: 0, dur: 0.9 + Math.random() * 1.8, peak: 0.18 + Math.random() * 0.45 });
+        blinks.push({ cell: Math.floor(Math.random() * cols * rows), t: 0, dur: 0.9 + Math.random() * 1.8, peak: 0.16 + Math.random() * 0.4, rgb: colors.blink[Math.random() < 0.5 ? 0 : 1] });
       for (const b of blinks) b.t += dt;
       blinks = blinks.filter((b) => b.t < b.dur);
       // snow

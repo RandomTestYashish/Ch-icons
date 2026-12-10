@@ -29,7 +29,7 @@ let state: Settings = {
   brightness: 1,
   view: location.hash === '#large-preview' ? 'large' : 'grid',
   color: 'colour',
-  style: 'fill',
+  style: 'stroke',
   theme: 'dark',
   reducedMotion: reduced,
 };
