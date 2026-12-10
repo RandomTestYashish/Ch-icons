@@ -8,19 +8,19 @@ LAYOUT: header bar, title, 16:9 grid, control strip; collapses to 3/2/1 columns.
 :root,
 .dark-scope {
   color-scheme: dark;
-  --bg: #070708;          /* page and LED panels share one black */
-  --dot: #17171a;         /* unlit dots of the page background */
-  --pill: #070708;        /* LED panels: tiles, preview */
-  --panel-line: rgba(255, 255, 255, 0.08);
-  --chrome: #0e0e10;      /* control bar */
-  --surface: #1a1a1d;     /* buttons */
-  --surface-hover: #242428;
-  --seg: #141416;
-  --seg-on: #2a2a2e;
-  --track: #2a2a2e;
-  --line: rgba(255, 255, 255, 0.08);
-  --ink: #f5f2ff;
-  --muted: #8c8a96;
+  --bg: #08091c;          /* midnight navy */
+  --dot: #131532;         /* unlit dots of the page background */
+  --pill: #050609;        /* LED panels: tiles, preview (deep black) */
+  --panel-line: rgba(53, 223, 255, 0.14);
+  --chrome: #0c0e26;      /* control bar */
+  --surface: #14173a;     /* buttons */
+  --surface-hover: #1c2048;
+  --seg: #0f1230;
+  --seg-on: #222657;
+  --track: #252a5c;
+  --line: rgba(255, 244, 219, 0.1);
+  --ink: #fff4db;
+  --muted: #8f93b8;
   --accent: #ff3045;
   --shadow-px: rgb(0 0 0 / 0.9);   /* pixel shadow under tiles */
   --dock: rgb(16 16 19 / 0.72);

@@ -3,8 +3,8 @@ import { settings } from '../state/settings';
 
 /**
  * Full-page background: a quiet Christmas night drawn on a dense LED grid behind the icons.
- * Static layer (redrawn on resize / theme): unlit squares, moon, stars, snowy hills, pine trees, houses.
- * Live layer: northern lights drifting, twinkling squares, lit windows flickering, Santa's sleigh
+ * Static layer (redrawn on resize / theme): unlit squares, moon, stars.
+ * Live layer: northern lights drifting, twinkling squares, Santa's sleigh
  * crossing the sky now and then, and pixel snowflakes falling. Everything is kept faint so the icons
  * stay the focus. Follows Play / Pause and speed, stops in hidden tabs, holds still under reduced motion.
  */
@@ -79,8 +79,6 @@ export function LedBackground() {
     let skyLine: number[] = []; // the far ridge's row per column
     let raf = 0, last = 0, acc = 0, time = 0;
 
-    const rnd = (seed: number) => { const v = Math.sin(seed * 127.1) * 43758.5453; return v - Math.floor(v); };
-
     const newFlake = (anywhere: boolean): Flake => ({
       col: Math.floor(Math.random() * cols),
       y: anywhere ? Math.random() * rows : -3 - Math.random() * 12,
@@ -104,51 +102,9 @@ export function LedBackground() {
       const s = SIZE * dpr;
       b.fillStyle = colors.base;
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) b.fillRect(x * PITCH * dpr, y * PITCH * dpr, s, s);
-      const k = colors.light ? 1.15 : 1; // the light theme needs a touch more ink
 
-      // hills: a far ridge and a near ridge, snow-covered
-      const far = (x: number) => Math.round(rows * 0.8 + 3 * Math.sin(x * 0.021 + 1) + 2 * Math.sin(x * 0.053));
-      const near = (x: number) => Math.round(rows * 0.89 + 4 * Math.sin(x * 0.014 + 2) + 2 * Math.sin(x * 0.041 + 0.5));
-      skyLine = [];
-      for (let x = 0; x < cols; x++) {
-        const f = far(x), n = near(x);
-        skyLine.push(f);
-        put(b, x, f, colors.ground, 0.2 * k);
-        for (let y = f + 1; y < rows; y++) put(b, x, y, colors.ground, (y < n ? 0.07 : 0.11) * k);
-        put(b, x, n, colors.ground, 0.3 * k);
-      }
-
-      // pine trees along both ridges, a few with a gold star on top
-      const tree = (cx: number, groundY: number, h: number, a: number, star: boolean) => {
-        for (let i = 0; i < h; i++) {
-          const half = Math.floor(i * 0.42) - (i % 4 === 3 ? 1 : 0);
-          for (let dx = -half; dx <= half; dx++) put(b, cx + dx, groundY - h + i, colors.tree, a);
-        }
-        put(b, cx, groundY, colors.brown, a);
-        if (star) put(b, cx, groundY - h - 1, colors.gold, a + 0.15);
-      };
-      for (let x = 4, i = 0; x < cols; i++) {
-        tree(x, far(x), 7 + Math.floor(rnd(i) * 7), 0.28 * k, false);
-        x += 14 + Math.floor(rnd(i + 50) * 26);
-      }
-      for (let x = 10, i = 0; x < cols; i++) {
-        if (rnd(i + 200) < 0.55) tree(x, near(x), 11 + Math.floor(rnd(i + 99) * 8), 0.42 * k, rnd(i + 300) < 0.5);
-        x += 30 + Math.floor(rnd(i + 150) * 40);
-      }
-
-      // houses at the sides; their windows flicker in the live layer
+      skyLine = Array(cols).fill(rows); // open sky down to the bottom: no hills, trees or houses
       windows = [];
-      const house = (cx: number, w: number) => {
-        const gy = near(cx);
-        const h = 7;
-        for (let y = gy - h; y < gy; y++) for (let x = cx; x < cx + w; x++) put(b, x, y, colors.house, 0.4 * k);
-        const roofH = Math.ceil(w / 2);
-        for (let i = 0; i < roofH; i++) for (let x = cx - 1 + i; x <= cx + w - i; x++) put(b, x, gy - h - roofH + i, colors.roof, 0.34 * k);
-        put(b, cx + w - 3, gy - h - roofH + 1, colors.house, 0.3 * k);
-        windows.push({ x: cx + 2, y: gy - h + 2, phase: Math.random() * 6 }, { x: cx + w - 4, y: gy - h + 2, phase: Math.random() * 6 });
-        put(b, cx + Math.floor(w / 2), gy - 1, colors.brown, 0.4 * k);
-      };
-      [0.03, 0.1, 0.17, 0.81, 0.88, 0.95].forEach((p, i) => house(Math.floor(cols * p), 10 + (i % 3) * 2));
 
       // a crescent moon, top right
       const mx = Math.floor(cols * 0.9), my = Math.floor(rows * 0.25), r = 7;
@@ -158,7 +114,7 @@ export function LedBackground() {
 
       // faint fixed stars in the sky
       for (let i = 0; i < cols * rows * 0.004; i++) {
-        const x = Math.floor(Math.random() * cols), y = Math.floor(Math.random() * rows * 0.6);
+        const x = Math.floor(Math.random() * cols), y = Math.floor(Math.random() * rows);
         if (y < (skyLine[x] ?? rows) - 6) put(b, x, y, colors.star, 0.12 + Math.random() * 0.2);
       }
     };

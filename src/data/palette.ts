@@ -1,10 +1,10 @@
-/** Controlled Christmas palette (see design brief). */
+/** Neon Christmas palette on midnight navy. */
 export const PALETTE = {
-  red: '#FF2E4D',
-  green: '#00B865',
-  gold: '#FFC93C',
-  ice: '#4CC9FF',
-  snow: '#FFFFFF',
+  red: '#FF244F',
+  green: '#00E676',
+  gold: '#FFC247',
+  ice: '#35DFFF',
+  snow: '#FFF4DB',
   /** Gingerbread / reindeer tone, derived from Warm Gold and Christmas Red. */
   brown: '#F08A45',
 } as const;
@@ -12,10 +12,10 @@ export const PALETTE = {
 export type ColorKey = keyof typeof PALETTE;
 
 export const UI = {
-  background: '#111111',
-  pill: '#050505',
+  background: '#08091C', // midnight navy
+  pill: '#050609', // deep black
   /** Inactive LED dot. */
-  dotOff: '#1B1B1D',
+  dotOff: '#15172A',
 } as const;
 
 export type RGB = [number, number, number];
@@ -26,7 +26,7 @@ export function hexToRgb(hex: string): RGB {
 }
 
 /** Green is dark on screen; LEDs read better with a slightly lifted evergreen. */
-const LED_LIFT: Partial<Record<ColorKey, string>> = { green: '#00D872' };
+const LED_LIFT: Partial<Record<ColorKey, string>> = {};
 
 export const RGB_OF: Record<ColorKey, RGB> = Object.fromEntries(
   (Object.keys(PALETTE) as ColorKey[]).map((k) => [k, hexToRgb(LED_LIFT[k] ?? PALETTE[k])]),

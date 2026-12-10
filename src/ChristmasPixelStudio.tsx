@@ -11,7 +11,7 @@ export function ChristmasPixelStudio() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#efeee9' : '#070708');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#efeee9' : '#08091C');
   }, [theme]);
   const [open, setOpen] = useState<IconId | null>(null);
   const [selected, setSelected] = useState<IconId>('tree-decorated');

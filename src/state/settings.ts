@@ -49,6 +49,9 @@ export const settings = {
 
 mq?.addEventListener('change', (e) => settings.set({ reducedMotion: e.matches, playing: !e.matches }));
 
+/** Exposed so a recording script can switch themes and styles. */
+(window as unknown as { xmasSettings: typeof settings }).xmasSettings = settings;
+
 export function useSettings(): Settings {
   return useSyncExternalStore(settings.subscribe, settings.get);
 }

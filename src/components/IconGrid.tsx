@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { ICONS, type IconId } from '../data/icons';
 import { ChristmasIconCard } from './ChristmasIconCard';
 
-const MAX_TILE = 128;
+const MAX_TILE = 150;
 
 /**
  * All 16 icons as equal squares in one wide band (8 × 2; 4 × 4 on narrow screens). The tile size is
