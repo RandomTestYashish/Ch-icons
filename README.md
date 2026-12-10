@@ -27,5 +27,5 @@ Vercel detects Vite automatically (build `npm run build`, output `dist`). The Sh
 
 ## GitHub Pages
 `docs/index.html` is a prebuilt, self-contained copy of the site. To publish it:
-Settings → Pages → Source: "Deploy from a branch" → branch `claude/make-27gsam`, folder `/docs` → Save.
+Settings → Pages → Source: "Deploy from a branch" → branch `main`, folder `/docs` → Save.
 It will be served at https://randomtestyashish.github.io/Ch-icons/. After changes, run `npm run build:pages`, commit and push.
