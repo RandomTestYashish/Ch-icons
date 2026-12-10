@@ -24,3 +24,8 @@ npx vercel --prod   # production deploy
 Vercel detects Vite automatically (build `npm run build`, output `dist`). The Share Preview button copies the page's own URL when it is served from a real host. `VITE_PUBLIC_URL` is set from Vercel's URL at build time as a fallback. On a local server it reports that there's no public link yet instead of copying a fake one.
 
 `npm run build:single` builds a single self-contained `dist-single/index.html` (used for the claude.ai preview).
+
+## GitHub Pages
+`docs/index.html` is a prebuilt, self-contained copy of the site. To publish it:
+Settings → Pages → Source: "Deploy from a branch" → branch `claude/make-27gsam`, folder `/docs` → Save.
+It will be served at https://randomtestyashish.github.io/Ch-icons/. After changes, run `npm run build:pages`, commit and push.
